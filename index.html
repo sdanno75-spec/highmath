@@ -847,6 +847,9 @@ header{padding:22px 0 10px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items
           <label class="chk"><input type="checkbox" name="unit" value="itChikan">置換積分（三角関数・1次式）</label>
           <label class="chk"><input type="checkbox" name="unit" value="itBubun">部分積分法</label>
           <label class="chk"><input type="checkbox" name="unit" value="itKufu">工夫が必要な積分</label>
+          <label class="chk"><input type="checkbox" name="unit" value="itGuki">偶関数・奇関数の定積分</label>
+          <label class="chk"><input type="checkbox" name="unit" value="itZettai">絶対値のついた定積分（数III）</label>
+          <label class="chk"><input type="checkbox" name="unit" value="itBeta">(x−α)ᵐ(β−x)ⁿ の定積分</label>
         </div>
         </div>
       </div></div>
@@ -986,8 +989,18 @@ header{padding:22px 0 10px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items
 </div>
 
 <script>
-const VERSION = '5.110.1', UPDATED = '2026-11-21';
+const VERSION = '5.120.0', UPDATED = '2026-11-21';
 const CHANGES = [
+  ['5.120.0', '2026-11-21', '積分プリントの残り：②に log(sin²x)/tan x，⑤に 1/(x²√(x−1))（t=√(x−1) のあと t=tanθ）'],
+  ['5.119.0', '2026-11-21', 'S14 部分積分で同じ形にもどる に ∫sin(log x)dx・∫₁^{e^π}sin(log x)dx 型を追加'],
+  ['5.118.0', '2026-11-21', '積分パターン④円の一部型に 半径が無理数の円 √(R−x²)・x²√(r²−x²)・x√(2cx−x²) 型を追加'],
+  ['5.117.0', '2026-11-21', '積分計算のパターン練習に「(x−α)ᵐ(β−x)ⁿ の定積分」を追加（1/12 公式、1/30 公式と一般形 m!n!/(m+n+1)!、α・β が無理数の場合と3次関数と接線で囲まれた面積）'],
+  ['5.116.0', '2026-11-21', '積分計算のパターン練習に「絶対値のついた定積分（数III）」を追加（|sin x|・|cos x|、|eˣ−k|・|log x|、合成する |sin x−cos x|・|(x−1)eˣ|・|x cos x| など）。点検で ]_{1/e}^{1} の上端 1 を指数とみなさないようにした'],
+  ['5.115.0', '2026-11-21', '積分計算のパターン練習に「偶関数・奇関数の定積分」を追加（基本：多項式、標準：三角関数の奇関数＋偶関数、発展：log・指数の奇関数と g(x)/(1+eˣ) 型）'],
+  ['5.114.0', '2026-11-21', '積分パターン③f′/f 型の発展に (px+q)/(x²+A)（log と tan 置換の組み合わせ）を追加'],
+  ['5.113.0', '2026-11-21', '積分パターン⑦工夫が必要な積分に 割り算・tan²x・1/tan²x・x sin²x・sin x cos x cos 2x・√((1−cos x)/(1+cos x))・1/(x(x+c)²)・1/cos x・1/sin x・(a+sin x)/(1+cos x)・sin 3x/cos x 型を追加'],
+  ['5.112.0', '2026-11-21', '積分パターン⑥部分積分に log_a x・log x/x²・x/cos²x・x/sin²x・√x log x・(log x/x)²・log x/(x+c)²・log(x²+1)・log(x+√(x²+1))・x⁵sin x³ 型を追加'],
+  ['5.111.0', '2026-11-21', '積分パターン⑤置換積分に t=e^x 型・x²/√(x−1)・(ax+b)/(x²+1)²・√(a/x−1)・1/(sin²x+3cos²x)（t=tan x）を追加'],
   ['5.110.1', '2026-11-21', '小テストの問題を選ぶウインドウで、単元のボタンの欄が押しつぶされて小さくなっていたのを直した（欄の高さを保ち、ウインドウの中身ごとスクロール）。'],
   ['5.110.0', '2026-11-21', 'ロックした問題は数も変わらないように（各版の問題を覚え、問題の写しも保存。アプリを直したあとも同じ数）。別バージョンもロックしたまま作りなおす。小テストを名前をつけて保存（問題・数・ロックつき）。問題を選ぶウインドウに、解答をのぞく・似た問題・満点と参考タイム、単元はプリント作成と同じ教科タブとボタンで選ぶ'],
   ['5.109.0', '2026-11-21', '問題ごとにロック・削除のボタン（画面だけ）。ロックした問題は作りなおしても、問題数や設定を変えても残る。削除は同じ単元・同じ難しさの別の問題に入れかえ、消した問題はもう出さない。小テストは「1 問題を選ぶ → 2 レイアウト」の順に（式が見える一覧から選ぶウインドウ）'],
@@ -1317,6 +1330,9 @@ const UNITS = [
   ['jkZougen', '増減・極値・最大最小', '3'], ['jkGraph', '漸近線とグラフの概形', '3'], ['jkTeiseki', '部分積分・置換積分', '3'], ['jkSekiZenka', '積分漸化式', '3'],
   ['jkKyokugen', '関数の極限', '3'], ['jkSessen', '接線・法線', '3'], ['jkKyokuJoken', '極値をもつ条件', '3'], ['jkFutoushiki', '不等式の証明（微分）', '3'], ['jkKaiKosu', '方程式の実数解の個数', '3'],
   ['jkTeisekiKansu', '定積分で表された関数', '3'], ['jkKubun', '区分求積', '3'], ['jkWaFutou', '定積分と和の不等式', '3'], ['jkMenseki', '面積（数III）', '3'], ['jkTaiseki', '回転体の体積', '3'],
+  ['itBeta', '(x−α)ᵐ(β−x)ⁿ の定積分', '3'],
+  ['itZettai', '絶対値のついた定積分（数III）', '3'],
+  ['itGuki', '偶関数・奇関数の定積分', '3'],
   ['itGosei', '1次関数との合成型', '3'], ['itGg', 'f(g(x))g′(x) 型', '3'], ['itFf', 'f′/f 型（log になる積分）', '3'], ['itEn', '円の一部型', '3'], ['itChikan', '置換積分（三角関数・1次式）', '3'], ['itBubun', '部分積分法', '3'], ['itKufu', '工夫が必要な積分', '3'],
   ['jkNjiDokansu', '第n次導関数', '3'], ['jkSokudo', '速度・加速度', '3'], ['jkBubunModoru', '部分積分で同じ形にもどる', '3'],
   ['jkBaikai', '媒介変数で表された曲線', '3'], ['jkHeikin', '平均値の定理の応用', '3'], ['jkSaidai', '最大・最小の文章題', '3'],
@@ -1333,6 +1349,15 @@ const STRICT = u => ['2', 'B', 'C', '3', 'P'].includes(UNIT_SUBJ[u]) || ['kaiKei
 // プリント全体の目安は、それぞれの合計を分に切り上げたもの
 const TIERS = ['理想', '標準', '初心者'];
 const TIME_TABLE = [
+  ['ipj1', '(x−α)ᵐ(β−x)ⁿ の定積分（基本）', [60, 120, 180]],
+  ['ipj2', '(x−α)ᵐ(β−x)ⁿ の定積分（標準）', [90, 150, 240]],
+  ['ipj3', '(x−α)ᵐ(β−x)ⁿ の定積分（発展）', [150, 240, 360]],
+  ['ipi1', '絶対値のついた定積分（基本）', [60, 120, 180]],
+  ['ipi2', '絶対値のついた定積分（標準）', [90, 150, 240]],
+  ['ipi3', '絶対値のついた定積分（発展）', [120, 210, 300]],
+  ['iph1', '偶関数・奇関数の定積分（基本）', [60, 120, 180]],
+  ['iph2', '偶関数・奇関数の定積分（標準）', [90, 150, 240]],
+  ['iph3', '偶関数・奇関数の定積分（発展）', [120, 210, 300]],
   ['ipa1', '1次関数との合成型（基本）', [60, 120, 180]],
   ['ipa2', '1次関数との合成型（標準）', [90, 150, 240]],
   ['ipa3', '1次関数との合成型（発展）', [120, 210, 300]],
@@ -1782,18 +1807,21 @@ const totalMins = () => sumSec(PROBS).map(s => Math.ceil(s / 60));
 const timeText = () => totalMins().map((m, k) => `${TIERS[k]} ${m}分`).join('・');
 // 難しさの説明：選んだ単元の分だけを出す（基本｜標準）
 // 発展（lv 3）がある単元。ほかの単元は「発展」を選ぶと標準を出す
-const ADV_UNITS = new Set(['itGosei', 'itGg', 'itFf', 'itEn', 'itChikan', 'itBubun', 'itKufu', 'jkNjiDokansu', 'jkSokudo', 'jkBubunModoru', 'jkBaikai', 'jkHeikin', 'jkSaidai', 'jkRenzoku', 'jkSessenOuyou', 'suuretsuKyokugen', 'mugenTouhi', 'jkZougen', 'jkGraph', 'jkTeiseki', 'jkSekiZenka', 'jkKyokugen', 'jkSessen', 'jkKyokuJoken', 'jkFutoushiki', 'jkKaiKosu', 'jkTeisekiKansu', 'jkKubun', 'jkWaFutou', 'jkMenseki', 'jkTaiseki', 'bunkatsu', 'kyokusenShiki', 'kahou', 'gousei', 'sankakuHouteishiki', 'taisuuHouteishiki', 'kyokuchi', 'teisekibun', 'kanshu', 'warizan', 'zenka', 'kyouyuuten', 'koshiten', 'taba', 'enSessen', 'teiten', 'senkei', 'tsuka', 'yosen', 'fax', 'kuukanZahyou', 'kyoumen', 'ptSeki', 'ptShibori', 'ptNiji', 'kaiHaichi', 'okikae', 'teisuBunri']);
+const ADV_UNITS = new Set(['itBeta', 'itZettai', 'itGuki', 'itGosei', 'itGg', 'itFf', 'itEn', 'itChikan', 'itBubun', 'itKufu', 'jkNjiDokansu', 'jkSokudo', 'jkBubunModoru', 'jkBaikai', 'jkHeikin', 'jkSaidai', 'jkRenzoku', 'jkSessenOuyou', 'suuretsuKyokugen', 'mugenTouhi', 'jkZougen', 'jkGraph', 'jkTeiseki', 'jkSekiZenka', 'jkKyokugen', 'jkSessen', 'jkKyokuJoken', 'jkFutoushiki', 'jkKaiKosu', 'jkTeisekiKansu', 'jkKubun', 'jkWaFutou', 'jkMenseki', 'jkTaiseki', 'bunkatsu', 'kyokusenShiki', 'kahou', 'gousei', 'sankakuHouteishiki', 'taisuuHouteishiki', 'kyokuchi', 'teisekibun', 'kanshu', 'warizan', 'zenka', 'kyouyuuten', 'koshiten', 'taba', 'enSessen', 'teiten', 'senkei', 'tsuka', 'yosen', 'fax', 'kuukanZahyou', 'kyoumen', 'ptSeki', 'ptShibori', 'ptNiji', 'kaiHaichi', 'okikae', 'teisuBunri']);
 const UNIT_LEVEL = {
+  itBeta: ['$(x-\\alpha)^2(x-\\beta)$・$(x-\\alpha)(x-\\beta)^2$（$\\frac{1}{12}$ 公式）', '$(x-\\alpha)^m(\\beta-x)^n$（$\\frac{1}{30}$ 公式と一般形）', '$\\alpha,\\ \\beta$ が無理数の $(x^2+px+q)^2$，3次関数と接線で囲まれた面積'],
+  itZettai: ['$\\left|\\sin x\\right|$・$\\left|\\cos x\\right|$', '$\\left|e^x-k\\right|$・$\\left|\\log x\\right|$', '$\\left|\\sin x-\\cos x\\right|$ など（合成してから）・$\\left|(x-1)e^x\\right|$・$\\left|x\\cos x\\right|$・$\\left|e^x-e^{-x}\\right|$'],
+  itGuki: ['$\\int_{-a}^{a}$（多項式）：奇数次の項は消え，偶数次の項は2倍', '$x\\cos x$・$\\sin^3 x$ など（奇関数）と $\\cos^2 x$・$x\\sin x$ など（偶関数）の和', '$\\log\\frac{1-x}{1+x}$・$e^x-e^{-x}$ など（奇関数）と偶関数の和，$\\frac{g(x)}{1+e^x}$（$g$ は偶関数）'],
   itGosei: ['$\\sin kx$・$\\cos kx$・$e^{ax+b}$・$a^{px+q}$', '$\\sqrt{ax+b}$・$(ax+b)^n$・$\\frac{1}{(ax+b)^2}$（展開した形）・$\\frac{1}{\\cos^2kx}$・$\\frac{1}{\\sin^2kx}$', '$\\log(ax+b)$（部分積分）'],
-  itGg: ['$(2x+1)(x^2+x+1)^n$・$x(x^2+q)^n$・$x^2(x^3+q)^n$', '$xe^{ax^2}$・$\\sin x\\cos^n x$・$\\sin^m x\\cos^3 x$・$\\frac{(\\log x)^n}{x}$・$\\frac{1}{x(\\log x)^n}$', '$x\\sqrt{r^2-x^2}$・$x\\sqrt{x^2+k}$・$x^2\\sqrt{x^3+k}$・$\\tan^3 x$・$\\frac{\\log(\\sin x)}{\\tan x}$・$x^5e^{x^3}$'],
-  itFf: ['$\\frac{2x+p}{x^2+px+q}$・$\\frac{x}{x^2+q}$・$\\frac{1}{ax+b}$', '$\\tan x$・$\\frac{\\sin x}{1+\\cos x}$ など三角関数', '$\\frac{1}{e^x+1}$・$\\frac{e^x}{e^x+k}$・$\\frac{1}{x\\log x}$'],
-  itEn: ['$\\sqrt{r^2-x^2}$（四分円・扇形＋三角形，端は $\\frac{r}{2},\\ \\frac{r}{\\sqrt{2}},\\ \\frac{\\sqrt{3}}{2}r$）', '$\\sqrt{2cx-x^2}$ のように中心がずれた円・$\\sqrt{a^2-k^2x^2}$（楕円）', '両端とも 0 でない区間・$\\sqrt{x^2+a^2}$（双曲線，$t=x+\\sqrt{x^2+a^2}$）'],
-  itChikan: ['$\\frac{1}{\\sqrt{a^2-k^2x^2}}$（$kx=a\\sin\\theta$）', '$\\frac{1}{(x+c)^2+a^2}$・$\\frac{1}{k^2x^2+A}$（$\\tan\\theta$ でおく）', '$\\frac{x^m}{(x+c)^2}$（$t=x+c$），$x\\sqrt{x+c}$（$t=\\sqrt{x+c}$），$\\frac{1}{\\sqrt{x^2+A}}$（$t=x+\\sqrt{x^2+A}$）'],
-  itBubun: ['$x\\sin kx$・$xe^{ax}$・$x^n\\log x$（1回）', '$x^2\\cos kx$・$(x^2+px+q)e^{ax}$（2回）', '$x^3\\sin x$・$x^3e^{\\pm x}$（3回）・$x^n(\\log x)^2$'],
-  itKufu: ['積→和：$\\sin mx\\sin nx$・$\\sin mx\\cos nx$・$\\cos mx\\cos nx$', '半角・次数下げ：$\\sqrt{1+\\cos x}$・$\\sin^2 kx$・$\\sin^3 x$', '部分分数：$\\frac{1}{x(x+1)}$・$\\frac{px+q}{(x+a)(x+b)}$'],
+  itGg: ['$(2x+1)(x^2+x+1)^n$・$x(x^2+q)^n$・$x^2(x^3+q)^n$', '$xe^{ax^2}$・$\\sin x\\cos^n x$・$\\sin^m x\\cos^3 x$・$\\frac{(\\log x)^n}{x}$・$\\frac{1}{x(\\log x)^n}$', '$x\\sqrt{r^2-x^2}$・$x\\sqrt{x^2+k}$・$x^2\\sqrt{x^3+k}$・$\\tan^3 x$・$\\frac{\\log(\\sin x)}{\\tan x}$・$\\frac{\\log(\\sin^2x)}{\\tan x}$・$x^5e^{x^3}$'],
+  itFf: ['$\\frac{2x+p}{x^2+px+q}$・$\\frac{x}{x^2+q}$・$\\frac{1}{ax+b}$', '$\\tan x$・$\\frac{\\sin x}{1+\\cos x}$ など三角関数', '$\\frac{1}{e^x+1}$・$\\frac{e^x}{e^x+k}$・$\\frac{1}{x\\log x}$・$\\frac{px+q}{x^2+A}$（log と $\\tan\\theta$ の置換）'],
+  itEn: ['$\\sqrt{r^2-x^2}$（四分円・扇形＋三角形，端は $\\frac{r}{2},\\ \\frac{r}{\\sqrt{2}},\\ \\frac{\\sqrt{3}}{2}r$）', '$\\sqrt{2cx-x^2}$ のように中心がずれた円・$\\sqrt{a^2-k^2x^2}$（楕円）・$\\sqrt{12-x^2}$ のように半径が無理数の円', '両端とも 0 でない区間・$\\sqrt{x^2+a^2}$（双曲線，$t=x+\\sqrt{x^2+a^2}$）・$x^2\\sqrt{r^2-x^2}$・$x\\sqrt{2cx-x^2}$'],
+  itChikan: ['$\\frac{1}{\\sqrt{a^2-k^2x^2}}$（$kx=a\\sin\\theta$）', '$\\frac{1}{(x+c)^2+a^2}$・$\\frac{1}{k^2x^2+A}$（$\\tan\\theta$ でおく）・$\\frac{e^{2x}}{e^x+1}$・$\\frac{1}{e^x+1}$（$t=e^x$）', '$\\frac{x^m}{(x+c)^2}$（$t=x+c$），$x\\sqrt{x+c}$（$t=\\sqrt{x+c}$），$\\frac{x^2}{\\sqrt{x-1}}$，$\\frac{1}{\\sqrt{x^2+A}}$（$t=x+\\sqrt{x^2+A}$），$\\frac{ax+b}{(x^2+1)^2}$，$\\sqrt{\\frac{a}{x}-1}$（$x=a\\sin^2\\theta$），$\\frac{1}{\\sin^2x+3\\cos^2x}$（$t=\\tan x$），$\\frac{1}{x^2\\sqrt{x-1}}$（$t=\\sqrt{x-1}$ のあと $t=\\tan\\theta$）'],
+  itBubun: ['$x\\sin kx$・$xe^{ax}$・$x^n\\log x$・$\\frac{\\log x}{x^2}$・$\\log_2 x$（1回）', '$x^2\\cos kx$・$(x^2+px+q)e^{ax}$（2回）・$\\frac{x}{\\cos^2x}$・$\\sqrt{x}\\log x$', '$x^3\\sin x$・$x^3e^{\\pm x}$（3回）・$x^n(\\log x)^2$・$\\left(\\frac{\\log x}{x}\\right)^2$・$\\frac{\\log x}{(x+1)^2}$・$\\log(x^2+1)$・$\\log(x+\\sqrt{x^2+1})$・$x^5\\sin x^3$'],
+  itKufu: ['積→和：$\\sin mx\\sin nx$ など・割り算：$\\frac{x^2+1}{x+1}$・$\\tan^2 x$・$\\frac{1}{\\tan^2 x}$', '半角・次数下げ：$\\sqrt{1+\\cos x}$・$\\sin^2 kx$・$\\sin^3 x$・$x\\sin^2 x$・$\\sin x\\cos x\\cos 2x$・$\\sqrt{\\frac{1-\\cos x}{1+\\cos x}}$', '部分分数：$\\frac{1}{x(x+1)}$・$\\frac{px+q}{(x+a)(x+b)}$・$\\frac{1}{x(x+1)^2}$，$\\frac{1}{\\cos x}$・$\\frac{2+\\sin x}{1+\\cos x}$・$\\frac{\\sin 3x}{\\cos x}$'],
   jkNjiDokansu: ['$(ax+b)e^{kx}$・$\\frac{1}{ax+b}$・$\\log(ax+b)$ の第 $n$ 次導関数を推定して帰納法で証明', '$(x^2+bx+c)e^x$・$x^2e^{kx}$ の第 $n$ 次導関数', '$e^x\\sin x$（合成で角が進む）・$\\sin^2 x$・$x\\sin x$ の第 $n$ 次導関数'],
   jkSokudo: ['直線上の運動：時刻 $t$ での速度と加速度', '平面上の運動：速度ベクトル・速さ・加速度の大きさ', '平面上の運動の速さの最大・最小（サイクロイド・カージオイド・楕円）'],
-  jkBubunModoru: ['$\\int e^{ax}\\sin bx\\,dx$・$\\int e^{ax}\\cos bx\\,dx$（2回の部分積分で $I$ の方程式）', '$\\int_{0}^{\\pi}e^{ax}\\sin bx\\,dx$ などの定積分', '$\\lim_{t\\to\\infty}\\int_{0}^{t}e^{-ax}\\sin bx\\,dx$，$\\sum_{n=1}^{\\infty}\\int_{(n-1)\\pi}^{n\\pi}e^{-ax}|\\sin x|\\,dx$'],
+  jkBubunModoru: ['$\\int e^{ax}\\sin bx\\,dx$・$\\int e^{ax}\\cos bx\\,dx$（2回の部分積分で $I$ の方程式）・$\\int\\sin(\\log x)\\,dx$', '$\\int_{0}^{\\pi}e^{ax}\\sin bx\\,dx$・$\\int_{1}^{e^{\\pi}}\\sin(\\log x)\\,dx$ などの定積分', '$\\lim_{t\\to\\infty}\\int_{0}^{t}e^{-ax}\\sin bx\\,dx$，$\\sum_{n=1}^{\\infty}\\int_{(n-1)\\pi}^{n\\pi}e^{-ax}|\\sin x|\\,dx$'],
   jkBaikai: ['サイクロイド・アステロイド・楕円の $\\frac{dy}{dx}$ と接線', '$x,\\ y$ の増減の表と曲線の概形（$y$ の最大・最小）', '$\\frac{d^2y}{dx^2}$ を求めて曲線の凹凸を調べる'],
   jkHeikin: ['平均値の定理をみたす $c$ を求める', '平均値の定理で不等式を示す（$\\log\\frac{b}{a}$・$e^b-e^a$・$\\sqrt{b}-\\sqrt{a}$）', '平均値の定理で極限を求める（$\\lim_{x\\to 0}\\frac{e^x-e^{\\sin x}}{x-\\sin x}$ など）'],
   jkSaidai: ['表面積が一定の円柱・体積が一定の円柱・箱・母線が一定の円錐', '球に内接する円錐・円柱，円錐に内接する円柱の体積の最大', '泳いでから走るときの時間の最小（2点間を通る時間）'],
@@ -2412,6 +2440,12 @@ const ehHyp = {
 // [下端, 上端, log の中身の TeX, log の係数]（log(τ1/τ0) = 係数 × log(中身)）
 const ehHypPairs = [[0, '3/4', '2', 1, 2], [0, '4/3', '3', 1, 3], [0, 'r3', '3', 1 / 2, 3], [0, 'R3', '(2+\\sqrt{3})', 1, 2 + Math.sqrt(3)], ['3/4', '4/3', '\\frac{3}{2}', 1, 1.5]];
 const ehHx = (a, k) => { const [p, q] = ehHyp[k].x; return { tex: ipSum([[ehF(p).mul(a), ''], [ehF(q).mul(a), '\\sqrt{3}']]), v: a * (p + q * Math.sqrt(3)) }; };
+// ---------- 偶関数・奇関数の定積分 の補助 ----------
+// 積分計算のパターン練習：偶関数・奇関数の定積分（itGuki）。積分プリント第2回の1つ目。補助は ip*・ib*（index.html にある）を使う
+// ---------- 絶対値のついた定積分（数III） の補助 ----------
+// 積分計算のパターン練習：絶対値のついた定積分（数III の関数）（itZettai）。積分プリント第2回の2つ目。数II の「絶対値の定積分」（1次式・2次式）とは別
+// ---------- (x−α)ᵐ(β−x)ⁿ の定積分 の補助 ----------
+// 積分計算のパターン練習：(x−α)^m(β−x)^n の定積分（itBeta）。積分プリント第2回の3つ目。数II の「1/6公式」の先（1/12・1/30 と一般形）
 const GEN = {
   // 【たすき掛け】(ax+b)(cx+d) を展開して問題にする
   tasuki(lv){
@@ -14260,6 +14294,21 @@ Object.assign(SC_GEN, {
         { t: 'eq', noEval: true, rows: [`${numTex(new F(a * a + b * b, a * a))}I &= ${sumTex([[new F(1, a), `${E}${u}`], [new F(sg * b, a * a), `${E}${w}`]])}`] }];
     };
     if (lv === 1) {
+      if (Math.random() < 0.25) {
+        // ∫ sin(b log x) dx：1 を積分する側にして部分積分を2回（x=e^t とおけば e^t sin bt と同じ）
+        const b = pick([1, 1, 2]), sn = Math.random() < 0.5, D = 1 + b * b, L = b === 1 ? '\\log x' : `${b}\\log x`;
+        const S = `\\sin(${L})`, Cs = `\\cos(${L})`, [u, w] = sn ? [S, Cs] : [Cs, S], sg = sn ? -1 : 1;   // {sin(b log x)}'=b cos(b log x)/x
+        const inn = sn ? sumTex([[1, S], [-b, Cs]]) : sumTex([[b, S], [1, Cs]]), tex = `\\frac{x(${inn})}{${D}}`, ig = `\\int ${u}\\,dx`;
+        const lg = x => Math.log(x), Fx = x => x * (sn ? Math.sin(b * lg(x)) - b * Math.cos(b * lg(x)) : b * Math.sin(b * lg(x)) + Math.cos(b * lg(x))) / D;
+        const fx = x => sn ? Math.sin(b * lg(x)) : Math.cos(b * lg(x));
+        return mk({ key: `jbm1|log|${b}|${sn}`, math: ig, label: `不定積分 $${ig}$ を求めよ。`, ans: `$${tex}+C$（$C$ は積分定数）`,
+          steps: [{ t: 'txt', s: `$I=${ig}$ とおく。$${u}=1\\cdot ${u}$ と見て，$1$ を積分する側（$x$）にして部分積分を2回行う。$\\{${u}\\}'=${sn ? '' : '-'}\\frac{${b === 1 ? '' : b}${w}}{x}$ なので，$x$ と約分されて同じ形にもどる。` },
+            { t: 'eq', noEval: true, rows: [`I &= ${sumTex([[1, `x${u}`], [sg * b, `\\int ${w}\\,dx`]])}`, `&= ${sumTex([[1, `x${u}`], [sg * b, `x${w}`], [-b * b, 'I']])}`] },
+            { t: 'txt', s: `（$\\int ${w}\\,dx=${sumTex([[1, `x${w}`], [-sg * b, 'I']])}$ を使った）。$I$ について解いて` },
+            { t: 'eq', noEval: true, rows: [`${D}I &= ${sumTex([[1, `x${u}`], [sg * b, `x${w}`]])}`] },
+            { t: 'txt', s: `よって $I=${tex}+C$（$x=e^t$ と置換して $\\int e^t${sn ? '\\sin' : '\\cos'} ${bmBx(b).replace('x', 't')}\\,dt$ にしても同じ）` }],
+          chk: () => [0.6, 1.7, 4].reduce((a, x) => a + Math.abs(dNum(Fx, x) - fx(x)), 0) });
+      }
       const [a, b] = pick([[1, 1], [1, 2], [1, 3], [2, 1], [2, 3], [-1, 1], [-1, 2], [-2, 1], [3, 1], [3, 2], [2, 2], [-1, 3]]), sn = Math.random() < 0.5, pr = prim(a, b, sn);
       const tr = sn ? '\\sin' : '\\cos', ig = `\\int ${bmE(a)}${tr} ${bmBx(b)}\\,dx`, f = x => Math.exp(a * x) * (sn ? Math.sin(b * x) : Math.cos(b * x));
       return mk({ key: `jbm1|${a}|${b}|${sn}`, math: ig, label: `不定積分 $${ig}$ を求めよ。`, ans: `$${pr.tex}+C$（$C$ は積分定数）`,
@@ -14269,7 +14318,7 @@ Object.assign(SC_GEN, {
     }
     if (lv === 2) {
       // [0, U]：U=π（b は何でも），U=π/2（b=1, 2）
-      const a = pick([1, -1, 2, -2]), hf = Math.random() < 0.4, b = hf ? pick([1, 2]) : pick([1, 2, 3]), sn = Math.random() < 0.5, pr = prim(a, b, sn), U = hf ? PI / 2 : PI;
+      const lg = Math.random() < 0.25, a = lg ? 1 : pick([1, -1, 2, -2]), hf = Math.random() < 0.4, b = lg ? pick([1, 1, 2]) : hf ? pick([1, 2]) : pick([1, 2, 3]), sn = Math.random() < 0.5, pr = prim(a, b, sn), U = hf ? PI / 2 : PI;
       const UT = hf ? '\\frac{\\pi}{2}' : '\\pi', sU = Math.round(Math.sin(b * U)), cU = Math.round(Math.cos(b * U)), K = pr.P * sU + pr.Q * cU, Q = pr.Q, D = pr.D;
       const ex = hf ? { 1: '\\frac{\\pi}{2}', '-1': '-\\frac{\\pi}{2}', 2: '\\pi', '-2': '-\\pi' }[a] : { 1: '\\pi', '-1': '-\\pi', 2: '2\\pi', '-2': '-2\\pi' }[a];
       // 分子が負で始まらないように：両方負ならくくり出し，片方なら定数を先に
@@ -14277,6 +14326,18 @@ Object.assign(SC_GEN, {
       const num = neg ? sumTex([[-K / g, `e^{${ex}}`], [Q / g, '']]) : K < 0 ? sumTex([[-Q / g, ''], [K / g, `e^{${ex}}`]]) : sumTex([[K / g, `e^{${ex}}`], [-Q / g, '']]);
       const val = K === 0 ? numTex(new F(-Q, D)) : `${neg ? '-' : ''}${den === 1 ? (neg ? `(${num})` : num) : `\\frac{${num}}{${den}}`}`;
       const tr = sn ? '\\sin' : '\\cos', ig = `\\int_{0}^{${UT}}${bmE(a)}${tr} ${bmBx(b)}\\,dx`, f = x => Math.exp(a * x) * (sn ? Math.sin(b * x) : Math.cos(b * x));
+      if (lg) {
+        // x=e^t とおくと ∫_0^U e^t sin bt dt と同じ値
+        const L = b === 1 ? '\\log x' : `${b}\\log x`, ig2 = `\\int_{1}^{e^{${UT}}}${tr}(${L})\\,dx`, lx = x => Math.log(x);
+        const pt = `\\frac{x(${sumTex([[pr.P, `\\sin(${L})`], [pr.Q, `\\cos(${L})`]])})}{${D}}`, f2 = x => sn ? Math.sin(b * lx(x)) : Math.cos(b * lx(x));
+        const F2 = x => x * (pr.P * Math.sin(b * lx(x)) + pr.Q * Math.cos(b * lx(x))) / D, V = (K * Math.exp(U) - Q) / D;
+        return mk({ key: `jbm2|log|${b}|${sn}|${hf}`, math: ig2, label: `定積分 $${ig2}$ を求めよ。`, ans: `$${val}$`,
+          steps: [{ t: 'txt', s: `$1$ を積分する側（$x$）にして部分積分を2回行い，$I=\\int ${tr}(${L})\\,dx$ の方程式を解くと $\\int ${tr}(${L})\\,dx=${pt}+C$` },
+            { t: 'txt', s: `$x=e^{${UT}}$ のとき $${L}=${b === 1 ? UT : b === 2 && hf ? '\\pi' : '2\\pi'}$，$x=1$ のとき $${L}=0$ だから` },
+            { t: 'eq', noEval: true, rows: [`${ig2} &= \\left[${pt}\\right]_{1}^{e^{${UT}}}`, `&= ${val}`] },
+            { t: 'txt', s: `（$x=e^t$ と置換すると $\\int_{0}^{${UT}}e^t${tr} ${bmBx(b).replace('x', 't')}\\,dt$ になり，同じ計算になる）` }],
+          chk: () => Math.abs(simpson(f2, 1, Math.exp(U), 6000) - V) + Math.abs(F2(Math.exp(U)) - F2(1) - V) });
+      }
       return mk({ key: `jbm2|${a}|${b}|${sn}|${hf}`, math: ig, label: `定積分 $${ig}$ を求めよ。`, ans: `$${val}$`,
         steps: [{ t: 'txt', s: `部分積分を2回行うと（$I=\\int ${bmE(a)}${tr} ${bmBx(b)}\\,dx$ の方程式を解く），$\\int ${bmE(a)}${tr} ${bmBx(b)}\\,dx=${pr.tex}+C$` },
           { t: 'eq', noEval: true, rows: [`${ig} &= \\left[${pr.tex}\\right]_{0}^{${UT}}`, `&= ${val}`] }],
@@ -14506,12 +14567,13 @@ Object.assign(SC_GEN, {
       const sb = Math.random() < 0.5, [lo, hi, LO, HI, c] = sb
         ? pick([['\\frac{\\pi}{6}', '\\frac{\\pi}{2}', PI / 6, PI / 2, new F(-1, 2)], ['\\frac{\\pi}{4}', '\\frac{\\pi}{2}', PI / 4, PI / 2, new F(-1, 8)], ['\\frac{\\pi}{6}', '\\frac{\\pi}{4}', PI / 6, PI / 4, new F(-3, 8)]])
         : pick([['0', '\\frac{\\pi}{3}', 0, PI / 3, new F(-1, 2)], ['0', '\\frac{\\pi}{4}', 0, PI / 4, new F(-1, 8)], ['\\frac{\\pi}{4}', '\\frac{\\pi}{3}', PI / 4, PI / 3, new F(-3, 8)]]);
-      const fT = sb ? '\\frac{\\log(\\sin x)}{\\tan x}' : '\\tan x\\log(\\cos x)', I = ipInt(fT, lo, hi), val = ipSum([[c, '(\\log 2)^2']]);
+      const sq = sb && Math.random() < 0.4, k = sq ? c.mul(2) : c;   // sq：log(sin²x)=2 log(sin x)
+      const fT = sq ? '\\frac{\\log(\\sin^2 x)}{\\tan x}' : sb ? '\\frac{\\log(\\sin x)}{\\tan x}' : '\\tan x\\log(\\cos x)', I = ipInt(fT, lo, hi), val = ipSum([[k, '(\\log 2)^2']]);
       const g = sb ? '\\log(\\sin x)' : '\\log(\\cos x)';
-      return mk({ key: `ipb3|G|${sb}|${lo}|${hi}`, math: I, label: ipLbl(I), ans: `$${val}$`,
-        steps: [{ t: 'txt', s: sb ? `$\\{\\log(\\sin x)\\}'=\\frac{\\cos x}{\\sin x}=\\frac{1}{\\tan x}$ だから，被積分関数は $\\log(\\sin x)\\cdot\\{\\log(\\sin x)\\}'$` : `$\\{\\log(\\cos x)\\}'=\\frac{-\\sin x}{\\cos x}=-\\tan x$ だから，被積分関数は $-\\log(\\cos x)\\cdot\\{\\log(\\cos x)\\}'$` },
-          { t: 'eq', noEval: true, rows: [`${I} &= \\left[${sb ? '' : '-'}\\frac{1}{2}\\{${g}\\}^2\\right]_{${lo}}^{${hi}}`, `&= ${val}`] }],
-        chk: () => ipChkS(x => sb ? Math.log(Math.sin(x)) / Math.tan(x) : Math.tan(x) * Math.log(Math.cos(x)), LO, HI, c.val() * Math.log(2) ** 2) });
+      return mk({ key: `ipb3|G|${sb}|${sq}|${lo}|${hi}`, math: I, label: ipLbl(I), ans: `$${val}$`,
+        steps: [...(sq ? [{ t: 'txt', s: `$0<\\sin x$ だから $\\log(\\sin^2 x)=2\\log(\\sin x)$。被積分関数は $\\frac{2\\log(\\sin x)}{\\tan x}$` }] : []), { t: 'txt', s: sb ? `$\\{\\log(\\sin x)\\}'=\\frac{\\cos x}{\\sin x}=\\frac{1}{\\tan x}$ だから，被積分関数は $${sq ? '2' : ''}\\log(\\sin x)\\cdot\\{\\log(\\sin x)\\}'$` : `$\\{\\log(\\cos x)\\}'=\\frac{-\\sin x}{\\cos x}=-\\tan x$ だから，被積分関数は $-\\log(\\cos x)\\cdot\\{\\log(\\cos x)\\}'$` },
+          { t: 'eq', noEval: true, rows: [`${I} &= \\left[${sq ? '' : sb ? '\\frac{1}{2}' : '-\\frac{1}{2}'}\\{${g}\\}^2\\right]_{${lo}}^{${hi}}`, `&= ${val}`] }],
+        chk: () => ipChkS(x => sq ? Math.log(Math.sin(x) ** 2) / Math.tan(x) : sb ? Math.log(Math.sin(x)) / Math.tan(x) : Math.tan(x) * Math.log(Math.cos(x)), LO, HI, k.val() * Math.log(2) ** 2) });
     }
     if (r3 < 0.45) {
       // x^{2k−1}e^{ax^k}：t=x^k で (1/k)∫₀¹ t e^{at} dt（部分積分）
@@ -14584,7 +14646,28 @@ Object.assign(SC_GEN, {
         chk: () => ipChkS(f, a, b, c.val() * Math.log(r.val())) });
     }
     // lv3
-    const fam = pick(['A', 'B', 'B', 'C', 'D']);
+    const fam = pick(['A', 'B', 'B', 'C', 'D', 'P', 'P', 'P']);
+    if (fam === 'P') {
+      // (px+q)/(x²+A)：(p/2)·2x/(x²+A) は log，q/(x²+A) は x=√A tanθ
+      const p = pick([1, 2]), q = pick([1, 2, 3, -1]), A = pick([1, 1, 3]);
+      // [上端, 上端の値, θ, log の項, π の項の係数（A=3 は √3π の係数）]
+      const [uT, U, thT, lg, pc] = pick(A === 1
+        ? [['1', 1, '\\frac{\\pi}{4}', [[new F(p, 2), '\\log 2']], new F(q, 4)], ['\\sqrt{3}', Math.sqrt(3), '\\frac{\\pi}{3}', [[new F(p), '\\log 2']], new F(q, 3)]]
+        : [['1', 1, '\\frac{\\pi}{6}', [[new F(p), '\\log 2'], [new F(-p, 2), '\\log 3']], new F(q, 18)], ['\\sqrt{3}', Math.sqrt(3), '\\frac{\\pi}{4}', [[new F(p, 2), '\\log 2']], new F(q, 12)], ['3', 3, '\\frac{\\pi}{3}', [[new F(p), '\\log 2']], new F(q, 9)]]);
+      const piT = A === 1 ? '\\pi' : '\\sqrt{3}\\pi', val = ipSum([...lg, [pc, piT]]);
+      const vv = p / 2 * Math.log((U * U + A) / A) + q / Math.sqrt(A) * Math.atan(U / Math.sqrt(A));
+      const num = sumTex([[p, 'x'], [q, '']]), den = `x^2+${A}`, I = ipInt(`\\frac{${num}}{${den}}`, '0', uT), hp = new F(p, 2), qa = Math.abs(q);
+      const split = `${p === 2 ? '' : '\\frac{1}{2}\\cdot '}\\frac{2x}{${den}}${q < 0 ? '-' : '+'}${qa === 1 ? '' : `${qa}\\cdot `}\\frac{1}{${den}}`;
+      const sub = A === 1 ? '$x=\\tan\\theta$ とおくと $dx=\\frac{d\\theta}{\\cos^2\\theta}$，$x^2+1=\\frac{1}{\\cos^2\\theta}$' : '$x=\\sqrt{3}\\tan\\theta$ とおくと $dx=\\frac{\\sqrt{3}}{\\cos^2\\theta}\\,d\\theta$，$x^2+3=\\frac{3}{\\cos^2\\theta}$';
+      const J = A === 1 ? `\\int_{0}^{${thT}}d\\theta=${thT}` : `\\frac{\\sqrt{3}}{3}\\int_{0}^{${thT}}d\\theta=${ipSum([[pc.div(q), piT]])}`;
+      return mk({ key: `ipc3|P|${p}|${q}|${A}|${uT}`, math: I, label: ipLbl(I), ans: `$${val}$`,
+        steps: [{ t: 'txt', s: `分子を「分母の微分」とそれ以外に分ける：$\\frac{${num}}{${den}}=${split}$。前は $\\frac{g'}{g}$ の形` },
+          { t: 'eq', noEval: true, rows: [`\\int_{0}^{${uT}}\\frac{2x}{${den}}\\,dx &= \\left[\\log(${den})\\right]_{0}^{${uT}}=\\log ${U * U + A}-\\log ${A}`.replace('-\\log 1', '')] },
+          { t: 'txt', s: `後ろは ${sub}。$x$ が $0\\to ${uT}$ のとき $\\theta$ は $0\\to ${thT}$` },
+          { t: 'eq', noEval: true, rows: [`\\int_{0}^{${uT}}\\frac{dx}{${den}} &= ${J}`] },
+          { t: 'eq', noEval: true, rows: [`${I} &= ${val}`] }],
+        chk: () => ipChkS(x => (p * x + q) / (x * x + A), 0, U, vv) });
+    }
     if (fam === 'A') {
       // ∫₀^k 1/(e^x+1) = k+log 2−log(e^k+1)
       const k = ri(1, 2), I = ipInt('\\frac{1}{e^x+1}', '0', `${k}`), val = `${k}+\\log 2-\\log(${ipE(k)}+1)`;
@@ -14655,6 +14738,45 @@ Object.assign(SC_GEN, {
       const r = ri(1, 6), [t0, t1] = pick([[0, '1/2'], [0, '1/2'], ['-1/2', '1/2'], [0, '1/6'], [0, '1/4'], [0, '1/3'], ['-1/6', '1/6'], ['-1/4', '1/4'], ['-1/3', '1/3']]);
       return mkP(r, 1, 0, t0, t1, `ipd1|${r}|${t0}|${t1}`);
     }
+    if (lv === 2 && Math.random() < 0.3) {
+      // 半径が無理数の円 √(R−x²)（R=2,3,8,12）：x=√R sinθ
+      const OPT = { 2: [['1', '1/4'], ['\\sqrt{2}', '1/2']], 3: [['\\frac{\\sqrt{3}}{2}', '1/6'], ['\\frac{3}{2}', '1/3'], ['\\sqrt{3}', '1/2']],
+        8: [['\\sqrt{2}', '1/6'], ['2', '1/4'], ['\\sqrt{6}', '1/3'], ['2\\sqrt{2}', '1/2']], 12: [['\\sqrt{3}', '1/6'], ['\\sqrt{6}', '1/4'], ['3', '1/3'], ['2\\sqrt{3}', '1/2']] };
+      const R = pick([2, 3, 8, 12]), opts = [['0', 0], ...OPT[R]], i0 = Math.random() < 0.6 ? 0 : ri(0, opts.length - 2), i1 = ri(i0 + 1, opts.length - 1);
+      const [x0T, t0] = opts[i0], [x1T, t1] = opts[i1], A0 = ehAng[t0], A1 = ehAng[t1], C = new F(R, 2), rT = { 2: '\\sqrt{2}', 3: '\\sqrt{3}', 8: '2\\sqrt{2}', 12: '2\\sqrt{3}' }[R];
+      const dth = A1.th.sub(A0.th), dr = ehF(A1.sc[0] - A0.sc[0]), d3 = ehF(A1.sc[1] - A0.sc[1]);
+      const val = ipSum([[C.mul(dth), '\\pi'], [C.mul(d3), '\\sqrt{3}'], [C.mul(dr), '']]), vv = C.val() * (dth.val() * PI + dr.val() + d3.val() * Math.sqrt(3));
+      const I = ipInt(`\\sqrt{${R}-x^2}`, x0T, x1T), sR = Math.sqrt(R);
+      return mk({ key: `ipd2|R|${R}|${t0}|${t1}`, math: I, label: ipLbl(I), ans: `$${val}$`,
+        steps: [{ t: 'txt', s: `$y=\\sqrt{${R}-x^2}$ は原点中心，半径 $${rT}$ の円の上半分。$x=${rT}\\sin\\theta$ とおくと $dx=${rT}\\cos\\theta\\,d\\theta$，$x$ が $${x0T}\\to ${x1T}$ のとき $\\theta$ は $${ehTh(t0)}\\to ${ehTh(t1)}$ で，$\\sqrt{${R}-x^2}=${rT}\\cos\\theta$` },
+          { t: 'eq', noEval: true, rows: [`${I} &= \\int_{${ehTh(t0)}}^{${ehTh(t1)}}${R}\\cos^2\\theta\\,d\\theta=${ehCo(C)}\\left[\\theta+\\sin\\theta\\cos\\theta\\right]_{${ehTh(t0)}}^{${ehTh(t1)}}`, `&= ${val}`] }],
+        chk: () => ipChkG(x => Math.sqrt(Math.max(0, R - x * x)), x => { const th = Math.asin(Math.min(1, x / sR)); return C.val() * (th + Math.sin(th) * Math.cos(th)); }, sR * Math.sin(A0.th.val() * PI), sR * Math.sin(A1.th.val() * PI), vv) });
+    }
+    if (lv === 3 && Math.random() < 0.22) {
+      // x²√(r²−x²)：x=r sinθ で r⁴ sin²θcos²θ = r⁴(1−cos4θ)/8
+      const r = ri(1, 3), t1 = pick(['1/2', '1/2', '1/6', '1/3', '1/4']), A1 = ehAng[t1], B1 = ehBd(0, new F(r), t1), r4 = r ** 4;
+      const s4 = { '1/2': 0, '1/6': 1, '1/3': -1, '1/4': 0 }[t1];   // sin4θ = s4·√3/2
+      const val = ipSum([[A1.th.mul(r4).div(8), '\\pi'], [new F(-s4 * r4, 64), '\\sqrt{3}']]), vv = r4 / 8 * (A1.th.val() * PI - s4 * Math.sqrt(3) / 8);
+      const I = ipInt(`x^2\\sqrt{${r * r}-x^2}`, '0', B1.tex), rC = r === 1 ? '' : r;
+      return mk({ key: `ipd3|X|${r}|${t1}`, math: I, label: ipLbl(I), ans: `$${val}$`,
+        steps: [{ t: 'txt', s: `$x=${rC}\\sin\\theta$ とおくと $dx=${rC}\\cos\\theta\\,d\\theta$，$\\sqrt{${r * r}-x^2}=${rC}\\cos\\theta$。$x$ が $0\\to ${B1.tex}$ のとき $\\theta$ は $0\\to ${ehTh(t1)}$。2倍角で $\\sin^2\\theta\\cos^2\\theta=\\frac{1}{4}\\sin^2 2\\theta=\\frac{1-\\cos 4\\theta}{8}$` },
+          { t: 'eq', noEval: true, rows: [`${I} &= ${r4 === 1 ? '' : r4}\\int_{0}^{${ehTh(t1)}}\\sin^2\\theta\\cos^2\\theta\\,d\\theta=${ehCo(new F(r4, 8))}\\int_{0}^{${ehTh(t1)}}(1-\\cos 4\\theta)\\,d\\theta`, `&= ${ehCo(new F(r4, 8))}\\left[\\theta-\\frac{1}{4}\\sin 4\\theta\\right]_{0}^{${ehTh(t1)}}`, `&= ${val}`] }],
+        chk: () => ipChkG(x => x * x * Math.sqrt(Math.max(0, r * r - x * x)), x => { const th = Math.asin(Math.max(-1, Math.min(1, x / r))); return r4 / 8 * (th - Math.sin(4 * th) / 4); }, 0, B1.v, vv) });
+    }
+    if (lv === 3 && Math.random() < 0.28) {
+      // x√(2cx−x²)：t=x−c で (t+c)√(c²−t²)。t√ の部分は g′√g 型，c√ の部分は円
+      const c = pick([1, 2]), [x0, x1, part] = pick([[0, 2 * c, 'all'], [0, c, 'L'], [c, 2 * c, 'R']]), c3 = c ** 3;
+      const pc = new F(c3, part === 'all' ? 2 : 4), rc = part === 'all' ? new F(0) : new F(part === 'L' ? -c3 : c3, 3);
+      const val = ipSum([[pc, '\\pi'], [rc, '']]), vv = pc.val() * PI + rc.val(), inner = sumTex([[2 * c, 'x'], [-1, 'x^2']]);
+      const I = ipInt(`x\\sqrt{${inner}}`, `${x0}`, `${x1}`), t0 = x0 - c, t1 = x1 - c, cq = c * c;
+      const circ = part === 'all' ? `半径 $${c}$ の半円` : `半径 $${c}$ の四分円`;
+      return mk({ key: `ipd3|C|${c}|${part}`, math: I, label: ipLbl(I), ans: `$${val}$`,
+        steps: [{ t: 'txt', s: `$${inner}=${cq}-(x-${c})^2$。$t=x-${c}$ とおくと $x=t+${c}$，$x$ が $${x0}\\to ${x1}$ のとき $t$ は $${t0}\\to ${t1}$` },
+          { t: 'eq', noEval: true, rows: [`${I} &= \\int_{${t0}}^{${t1}}t\\sqrt{${cq}-t^2}\\,dt+${c === 1 ? '' : c}\\int_{${t0}}^{${t1}}\\sqrt{${cq}-t^2}\\,dt`] },
+          { t: 'txt', s: `前は $(${cq}-t^2)'=-2t$ を使って $\\left[-\\frac{1}{3}(${cq}-t^2)\\sqrt{${cq}-t^2}\\right]_{${t0}}^{${t1}}=${numTex(rc)}$。後ろの積分は${circ}の面積で $${ipPi(pc.div(c))}$` },
+          { t: 'eq', noEval: true, rows: [`${I} &= ${numTex(rc)}+${c === 1 ? '' : c}\\cdot ${ipPi(pc.div(c))}`.replace('= 0+', '= '), `&= ${val}`] }],
+        chk: () => ipChkG(x => x * Math.sqrt(Math.max(0, 2 * c * x - x * x)), x => { const t = x - c, u = Math.max(-1, Math.min(1, t / c)), w = Math.max(0, cq - t * t); return -(w ** 1.5) / 3 + c * cq / 2 * (Math.asin(u) + u * Math.sqrt(1 - u * u)); }, x0, x1, vv) });
+    }
     if (lv === 2) {
       if (Math.random() < 0.5) { const r = ri(1, 3), c = pick([1, 2, 3, -1]), [t0, t1] = pick([[0, '1/2'], ['-1/2', '1/6'], ['-1/2', '1/2'], [0, '1/6'], ['-1/6', '1/6'], ['-1/6', '1/2'], [0, '1/4'], ['-1/4', '1/2']]), cc = pick([r, c]);
         return mkP(r, 1, cc, t0, t1, `ipd2|${r}|${cc}|${t0}|${t1}`); }
@@ -14681,6 +14803,21 @@ Object.assign(SC_GEN, {
           { t: 'eq', noEval: true, rows: [`${I} &= \\int_{${ehTh(t0)}}^{${ehTh(t1)}}\\frac{1}{${aC}\\cos\\theta}\\cdot ${ehCo(m)}\\cos\\theta\\,d\\theta=${k === 1 ? '' : `\\frac{1}{${k}}`}\\int_{${ehTh(t0)}}^{${ehTh(t1)}}d\\theta`, `&= ${k === 1 ? '' : `\\frac{1}{${k}}`}\\left[\\theta\\right]_{${ehTh(t0)}}^{${ehTh(t1)}}=${val}`] }],
         chk: () => ipChkS(x => 1 / Math.sqrt(a * a - k * k * x * x), B0.v, B1.v, d.val() * PI / k) });
     }
+    if (lv === 2 && Math.random() < 0.4) {
+      // t=e^x：e^{nx}/(e^x+c)（n=2,3）・1/(e^x+1)
+      const n = pick([0, 2, 2, 3]), c = n === 0 ? 1 : pick([1, 2]), t1 = pick([2, 3]), U = `\\log ${t1}`, cc = c * c;
+      const fT = n === 0 ? '\\frac{1}{e^x+1}' : `\\frac{e^{${n}x}}{e^x+${c}}`, I = ipInt(fT, '0', U);
+      let rat, L, arg, J, prim;
+      if (n === 0) { rat = new F(0); L = new F(1); arg = new F(2 * t1, t1 + 1); J = '\\frac{1}{t}-\\frac{1}{t+1}'; prim = '\\log t-\\log(t+1)'; }
+      else if (n === 2) { rat = new F(t1 - 1); L = new F(-c); arg = new F(t1 + c, 1 + c); J = `1-\\frac{${c}}{t+${c}}`; prim = `t-${c === 1 ? '' : c}\\log(t+${c})`; }
+      else { rat = new F(t1 * t1 - 1, 2).sub(new F(c * (t1 - 1))); L = new F(cc); arg = new F(t1 + c, 1 + c); J = `t-${c}+\\frac{${cc}}{t+${c}}`; prim = `\\frac{1}{2}t^2-${c === 1 ? '' : c}t+${cc === 1 ? '' : cc}\\log(t+${c})`; }
+      const val = ipSum([[rat, ''], [L, ipLog(arg)]]), vv = rat.val() + L.val() * Math.log(arg.val());
+      const g = n === 0 ? '\\frac{1}{t+1}' : `\\frac{t^${n}}{t+${c}}`;
+      return mk({ key: `ipe2|E|${n}|${c}|${t1}`, math: I, label: ipLbl(I), ans: `$${val}$`,
+        steps: [{ t: 'txt', s: `$t=e^x$ とおくと $dt=e^x\\,dx$ より $dx=\\frac{dt}{t}$。$x$ が $0\\to ${U}$ のとき $t$ は $1\\to ${t1}$` },
+          { t: 'eq', noEval: true, rows: [`${I} &= \\int_{1}^{${t1}}${g}\\cdot\\frac{1}{t}\\,dt=\\int_{1}^{${t1}}\\left(${J}\\right)dt`, `&= \\left[${prim}\\right]_{1}^{${t1}}`, `&= ${val}`] }],
+        chk: () => ipChkS(x => n === 0 ? 1 / (Math.exp(x) + 1) : Math.exp(n * x) / (Math.exp(x) + c), 0, Math.log(t1), vv) });
+    }
     if (lv === 2) {
       // 1/((x+c)²+A)・1/(k²x²+A)：k(x+c)=a tanθ（a=√A）
       const k = pick([1, 1, 2, 3]), A = pick([1, 3, 4, 9, 3].filter(v => gcd(v, k) === 1)), c = k > 1 ? 0 : pick([0, 0, 1, -1, 2]), r3 = A === 3, a = Math.sqrt(A), ai = Math.round(a);
@@ -14698,7 +14835,8 @@ Object.assign(SC_GEN, {
           { t: 'eq', noEval: true, rows: [`${I} &= \\int_{${ehTh(t0)}}^{${ehTh(t1)}}${A === 1 ? '\\cos^2\\theta' : `\\frac{\\cos^2\\theta}{${A}}`}\\cdot ${dxT}\\,d\\theta`, `&= ${A === 1 && k === 1 ? '' : `\\frac{1}{${r3 ? `${k === 1 ? '' : k}\\sqrt{3}` : ai * k}}`}\\left[\\theta\\right]_{${ehTh(t0)}}^{${ehTh(t1)}}=${val}`] }],
         chk: () => ipChkS(x => 1 / ((k * (x + c)) ** 2 + A), B0.v, B1.v, d.val() * PI / a / k) });
     }
-    if (Math.random() < 0.3) {
+    const r3 = Math.random();
+    if (r3 < 0.15) {
       // 1/√(x²+A)：t=x+√(x²+A)
       const a = ri(1, 4), A = a * a, [k0, k1, lg, lc, lv] = pick(ehHypPairs), X0 = ehHx(a, k0), X1 = ehHx(a, k1), r = `\\sqrt{x^2+${A}}`;
       const val = ipSum([[ehF(lc), `\\log ${lg}`]]), vv = lc * Math.log(lv), I = ipInt(`\\frac{1}{${r}}`, X0.tex, X1.tex);
@@ -14708,7 +14846,7 @@ Object.assign(SC_GEN, {
           { t: 'eq', noEval: true, rows: [`${I} &= \\int_{${tv(k0)}}^{${tv(k1)}}\\frac{dt}{t}=\\left[\\log t\\right]_{${tv(k0)}}^{${tv(k1)}}`, `&= ${val}`] }],
         chk: () => ipChkS(x => 1 / Math.sqrt(x * x + A), X0.v, X1.v, vv) + Math.abs(vv - Math.log(ehHyp[k1].tau / ehHyp[k0].tau)) });
     }
-    if (Math.random() < 0.55) {
+    if (r3 < 0.32) {
       // x^m/(x+c)²：t=x+c，(t−c)^m/t² を展開
       const m = ri(1, 3), c = ri(1, 2), x0 = ri(0, 1), x1 = x0 + ri(1, 2), t0 = x0 + c, t1 = x1 + c;
       const cf = j => F.of((m === 3 ? [1, 3, 3, 1] : m === 2 ? [1, 2, 1] : [1, 1])[j] * (-c) ** (m - j));    // (t−c)^m の t^j の係数
@@ -14728,15 +14866,75 @@ Object.assign(SC_GEN, {
           { t: 'eq', noEval: true, rows: [`${I} &= \\int_{${t0}}^{${t1}}\\frac{(t-${c})^${m}}{t^2}\\,dt=\\int_{${t0}}^{${t1}}\\left(${clean(sumTex(ex))}\\right)dt`, `&= \\left[${clean(sumTex(pr))}\\right]_{${t0}}^{${t1}}`, `&= ${val}`] }],
         chk: () => ipChkS(x => x ** m / (x + c) ** 2, x0, x1, v) });
     }
-    // x√(x+c)・x/√(x+c)：t=√(x+c)
-    const c = ri(1, 3), rt = Math.random() < 0.5, [s0, s1] = rt ? [1, 2] : pick([[1, 2], [1, 3], [2, 3]]), x0 = s0 * s0 - c, x1 = s1 * s1 - c;
-    const P = rt ? [[new F(2, 5), 5], [new F(-2 * c, 3), 3]] : [[new F(2, 3), 3], [new F(-2 * c), 1]];      // 原始関数 Σ a t^p
-    const val = P.reduce((s, [a, p]) => s.add(a.mul(s1 ** p - s0 ** p)), new F(0)), fT = rt ? `x\\sqrt{x+${c}}` : `\\frac{x}{\\sqrt{x+${c}}}`, I = ipInt(fT, `${x0}`, `${x1}`);
-    const it = rt ? `(t^2-${c})t\\cdot 2t=2t^4-${2 * c}t^2` : `\\frac{t^2-${c}}{t}\\cdot 2t=2t^2-${2 * c}`;
-    return mk({ key: `ipe3|S|${c}|${rt}|${s0}|${s1}`, math: I, label: ipLbl(I), ans: `$${numTex(val)}$`,
-      steps: [{ t: 'txt', s: `$t=\\sqrt{x+${c}}$ とおくと $x=t^2-${c}$，$dx=2t\\,dt$。$x$ が $${x0}\\to ${x1}$ のとき $t$ は $${s0}\\to ${s1}$` },
-        { t: 'eq', noEval: true, rows: [`${I} &= \\int_{${s0}}^{${s1}}(${it.split('=')[1]})\\,dt`, `&= \\left[${sumTex(P.map(([a, p]) => [a, p === 1 ? 't' : `t^${p}`]))}\\right]_{${s0}}^{${s1}}`, `&= ${numTex(val)}`] }],
-      chk: () => ipChkS(x => rt ? x * Math.sqrt(x + c) : x / Math.sqrt(x + c), x0, x1, val.val()) });
+    if (r3 < 0.49) {
+      // (ax+b)/(x²+1)²：x/(x²+1)² は g′/g² の形，1/(x²+1)² は x=tanθ で ∫cos²θ
+      const a = pick([1, 2]), b = pick([1, 2, 3, -1]), u3 = Math.random() < 0.5, U = u3 ? '\\sqrt{3}' : '1', Th = u3 ? '\\frac{\\pi}{3}' : '\\frac{\\pi}{4}';
+      const X = u3 ? new F(3, 8) : new F(1, 4), Y = u3 ? '\\frac{\\pi}{6}+\\frac{\\sqrt{3}}{8}' : '\\frac{\\pi}{8}+\\frac{1}{4}';
+      const piC = new F(b, u3 ? 6 : 8), rat = X.mul(a).add(u3 ? new F(0) : new F(b, 4)), s3 = u3 ? new F(b, 8) : new F(0);
+      const val = ipSum([[piC, '\\pi'], [rat, ''], [s3, '\\sqrt{3}']]), vv = piC.val() * PI + rat.val() + s3.val() * Math.sqrt(3);
+      const num = sumTex([[a, 'x'], [b, '']]), I = ipInt(`\\frac{${num}}{(x^2+1)^2}`, '0', U), aC = a === 1 ? '' : a, bC = `${b < 0 ? '-' : '+'}${Math.abs(b) === 1 ? '' : Math.abs(b)}`;
+      return mk({ key: `ipe3|W|${a}|${b}|${u3}`, math: I, label: ipLbl(I), ans: `$${val}$`,
+        steps: [{ t: 'txt', s: `$\\frac{${num}}{(x^2+1)^2}=${a === 1 ? '' : `${a}\\cdot `}\\frac{x}{(x^2+1)^2}${bC}${Math.abs(b) === 1 ? '' : '\\cdot '}\\frac{1}{(x^2+1)^2}$ と分ける。前は $(x^2+1)'=2x$ を使う。` },
+          { t: 'eq', noEval: true, rows: [`\\int_{0}^{${U}}\\frac{x}{(x^2+1)^2}\\,dx &= \\left[-\\frac{1}{2(x^2+1)}\\right]_{0}^{${U}}=${numTex(X)}`] },
+          { t: 'txt', s: `後ろは $x=\\tan\\theta$ とおくと $dx=\\frac{d\\theta}{\\cos^2\\theta}$，$x^2+1=\\frac{1}{\\cos^2\\theta}$。$x$ が $0\\to ${U}$ のとき $\\theta$ は $0\\to ${Th}$` },
+          { t: 'eq', noEval: true, rows: [`\\int_{0}^{${U}}\\frac{dx}{(x^2+1)^2} &= \\int_{0}^{${Th}}\\cos^2\\theta\\,d\\theta=\\int_{0}^{${Th}}\\frac{1+\\cos 2\\theta}{2}\\,d\\theta`, `&= \\left[\\frac{\\theta}{2}+\\frac{\\sin 2\\theta}{4}\\right]_{0}^{${Th}}=${Y}`] },
+          { t: 'eq', noEval: true, rows: [`${I} &= ${numTex(X.mul(a))}${bC}\\left(${Y}\\right)`, `&= ${val}`] }],
+        chk: () => ipChkS(x => (a * x + b) / (x * x + 1) ** 2, 0, u3 ? Math.sqrt(3) : 1, vv) });
+    }
+    if (r3 < 0.66) {
+      // √(a/x−1)：x=a sin²θ で 2a cos²θ
+      const a = pick([1, 2, 3]), [j0, j1] = pick([[1, 3], [2, 4], [1, 2], [2, 3], [3, 4], [1, 4]]);
+      const th = [null, new F(1, 6), new F(1, 4), new F(1, 3), new F(1, 2)], sc = [null, [0, 1 / 4], [1 / 2, 0], [0, 1 / 4], [0, 0]];   // ½sin2θ を [有理, √3 の係数]
+      const d = th[j1].sub(th[j0]), rat = F.of(sc[j1][0]).sub(F.of(sc[j0][0])).mul(a), s3 = F.of(sc[j1][1]).sub(F.of(sc[j0][1])).mul(a);
+      const val = ipSum([[d.mul(a), '\\pi'], [rat, ''], [s3, '\\sqrt{3}']]), vv = d.val() * a * PI + rat.val() + s3.val() * Math.sqrt(3);
+      const X0 = new F(a * j0, 4), X1 = new F(a * j1, 4), I = ipInt(`\\sqrt{\\frac{${a}}{x}-1}`, numTex(X0), numTex(X1)), aC = a === 1 ? '' : a;
+      const thT = j => ipPi(th[j]);
+      return mk({ key: `ipe3|V|${a}|${j0}|${j1}`, math: I, label: ipLbl(I), ans: `$${val}$`,
+        steps: [{ t: 'txt', s: `$x=${aC}\\sin^2\\theta\\ \\left(0<\\theta\\le\\frac{\\pi}{2}\\right)$ とおくと $dx=${2 * a}\\sin\\theta\\cos\\theta\\,d\\theta$，$\\sqrt{\\frac{${a}}{x}-1}=\\sqrt{\\frac{1-\\sin^2\\theta}{\\sin^2\\theta}}=\\frac{\\cos\\theta}{\\sin\\theta}$。$x$ が $${numTex(X0)}\\to ${numTex(X1)}$ のとき $\\theta$ は $${thT(j0)}\\to ${thT(j1)}$` },
+          { t: 'eq', noEval: true, rows: [`${I} &= \\int_{${thT(j0)}}^{${thT(j1)}}\\frac{\\cos\\theta}{\\sin\\theta}\\cdot ${2 * a}\\sin\\theta\\cos\\theta\\,d\\theta=${aC}\\int_{${thT(j0)}}^{${thT(j1)}}(1+\\cos 2\\theta)\\,d\\theta`, `&= ${aC}\\left[\\theta+\\frac{1}{2}\\sin 2\\theta\\right]_{${thT(j0)}}^{${thT(j1)}}`, `&= ${val}`] }],
+        chk: () => ipChkG(x => Math.sqrt(a / x - 1), x => { const u = Math.min(1, x / a); return a * (Math.asin(Math.sqrt(u)) + Math.sqrt(u * (1 - u))); }, X0.val(), X1.val(), vv) });
+    }
+    if (r3 < 0.82) {
+      // 1/(sin²x+3cos²x)・1/(3sin²x+cos²x)：t=tan x のあと t=√3 tanφ（√3 t=tanφ）
+      const p1 = Math.random() < 0.5, [lo, hi, LO, HI, t0, t1, f0, f1, d] = pick(p1
+        ? [['0', '\\frac{\\pi}{4}', 0, PI / 4, '0', '1', '0', '\\frac{\\pi}{6}', new F(1, 6)], ['0', '\\frac{\\pi}{3}', 0, PI / 3, '0', '\\sqrt{3}', '0', '\\frac{\\pi}{4}', new F(1, 4)], ['\\frac{\\pi}{4}', '\\frac{\\pi}{3}', PI / 4, PI / 3, '1', '\\sqrt{3}', '\\frac{\\pi}{6}', '\\frac{\\pi}{4}', new F(1, 12)]]
+        : [['0', '\\frac{\\pi}{6}', 0, PI / 6, '0', '\\frac{\\sqrt{3}}{3}', '0', '\\frac{\\pi}{4}', new F(1, 4)], ['0', '\\frac{\\pi}{4}', 0, PI / 4, '0', '1', '0', '\\frac{\\pi}{3}', new F(1, 3)], ['\\frac{\\pi}{6}', '\\frac{\\pi}{4}', PI / 6, PI / 4, '\\frac{\\sqrt{3}}{3}', '1', '\\frac{\\pi}{4}', '\\frac{\\pi}{3}', new F(1, 12)]]);
+      const den = p1 ? '\\sin^2 x+3\\cos^2 x' : '3\\sin^2 x+\\cos^2 x', tq = p1 ? 't^2+3' : '3t^2+1', I = ipInt(`\\frac{1}{${den}}`, lo, hi);
+      const val = ipSum([[d.div(3), '\\sqrt{3}\\pi']]);
+      const sub = p1 ? `$t=\\sqrt{3}\\tan\\varphi$ とおくと $dt=\\frac{\\sqrt{3}}{\\cos^2\\varphi}\\,d\\varphi$，$t^2+3=\\frac{3}{\\cos^2\\varphi}$`
+        : `$\\sqrt{3}\\,t=\\tan\\varphi$ とおくと $dt=\\frac{d\\varphi}{\\sqrt{3}\\cos^2\\varphi}$，$3t^2+1=\\frac{1}{\\cos^2\\varphi}$`;
+      return mk({ key: `ipe3|N|${p1}|${lo}|${hi}`, math: I, label: ipLbl(I), ans: `$${val}$`,
+        steps: [{ t: 'txt', s: `分母・分子を $\\cos^2 x$ でわると $\\frac{1}{${den}}=\\frac{1}{${p1 ? '\\tan^2 x+3' : '3\\tan^2 x+1'}}\\cdot\\frac{1}{\\cos^2 x}$。$t=\\tan x$ とおくと $dt=\\frac{dx}{\\cos^2 x}$，$x$ が $${lo}\\to ${hi}$ のとき $t$ は $${t0}\\to ${t1}$` },
+          { t: 'txt', s: `${sub}。$t$ が $${t0}\\to ${t1}$ のとき $\\varphi$ は $${f0}\\to ${f1}$` },
+          { t: 'eq', noEval: true, rows: [`${I} &= \\int_{${t0}}^{${t1}}\\frac{dt}{${tq}}=\\frac{\\sqrt{3}}{3}\\int_{${f0}}^{${f1}}d\\varphi`, `&= \\frac{\\sqrt{3}}{3}\\left[\\varphi\\right]_{${f0}}^{${f1}}=${val}`] }],
+        chk: () => ipChkS(x => 1 / ((p1 ? 1 : 3) * Math.sin(x) ** 2 + (p1 ? 3 : 1) * Math.cos(x) ** 2), LO, HI, d.val() * PI / Math.sqrt(3)) });
+    }
+    if (Math.random() < 0.4) {
+      // 1/(x²√(x−1))：t=√(x−1) で 2/(t²+1)²，さらに t=tanθ で 2cos²θ
+      const [j0, j1] = pick([[1, 2], [1, 3], [2, 3]]);   // x=1 は端で無限大になるので使わない
+      const X = [new F(1), new F(4, 3), new F(2), new F(4)], T = ['0', '\\frac{\\sqrt{3}}{3}', '1', '\\sqrt{3}'], th = [new F(0), new F(1, 6), new F(1, 4), new F(1, 3)];
+      const sc = [[0, 0], [0, 1 / 4], [1 / 2, 0], [0, 1 / 4]];   // ½sin2θ を [有理, √3 の係数]
+      const d = th[j1].sub(th[j0]), rat = F.of(sc[j1][0]).sub(F.of(sc[j0][0])), s3 = F.of(sc[j1][1]).sub(F.of(sc[j0][1]));
+      const val = ipSum([[d, '\\pi'], [rat, ''], [s3, '\\sqrt{3}']]), vv = d.val() * PI + rat.val() + s3.val() * Math.sqrt(3);
+      const thT = j => j === 0 ? '0' : ipPi(th[j]), I = ipInt('\\frac{1}{x^2\\sqrt{x-1}}', numTex(X[j0]), numTex(X[j1]));
+      return mk({ key: `ipe3|K|${j0}|${j1}`, math: I, label: ipLbl(I), ans: `$${val}$`,
+        steps: [{ t: 'txt', s: `$t=\\sqrt{x-1}$ とおくと $x=t^2+1$，$dx=2t\\,dt$。$x$ が $${numTex(X[j0])}\\to ${numTex(X[j1])}$ のとき $t$ は $${T[j0]}\\to ${T[j1]}$` },
+          { t: 'eq', noEval: true, rows: [`${I} &= \\int_{${T[j0]}}^{${T[j1]}}\\frac{2t}{(t^2+1)^2\\,t}\\,dt=2\\int_{${T[j0]}}^{${T[j1]}}\\frac{dt}{(t^2+1)^2}`] },
+          { t: 'txt', s: `さらに $t=\\tan\\theta$ とおくと $dt=\\frac{d\\theta}{\\cos^2\\theta}$，$t^2+1=\\frac{1}{\\cos^2\\theta}$。$t$ が $${T[j0]}\\to ${T[j1]}$ のとき $\\theta$ は $${thT(j0)}\\to ${thT(j1)}$` },
+          { t: 'eq', noEval: true, rows: [`${I} &= 2\\int_{${thT(j0)}}^{${thT(j1)}}\\cos^4\\theta\\cdot\\frac{d\\theta}{\\cos^2\\theta}=\\int_{${thT(j0)}}^{${thT(j1)}}(1+\\cos 2\\theta)\\,d\\theta`, `&= \\left[\\theta+\\frac{1}{2}\\sin 2\\theta\\right]_{${thT(j0)}}^{${thT(j1)}}`, `&= ${val}`] }],
+        chk: () => ipChkG(x => 1 / (x * x * Math.sqrt(x - 1)), x => { const t = Math.sqrt(Math.max(0, x - 1)); return Math.atan(t) + t / (1 + t * t); }, X[j0].val(), X[j1].val(), vv) });
+    }
+    // x√(x+c)・x/√(x+c)・x²/√(x+c)：t=√(x+c)
+    const kind = pick(['R', 'D', 'Q']), c = pick([1, 2, 3, -1]), [s0, s1] = kind === 'D' ? pick([[1, 2], [1, 3], [2, 3]]) : [1, 2], x0 = s0 * s0 - c, x1 = s1 * s1 - c;
+    const P = { R: [[new F(2, 5), 5], [new F(-2 * c, 3), 3]], D: [[new F(2, 3), 3], [new F(-2 * c), 1]], Q: [[new F(2, 5), 5], [new F(-4 * c, 3), 3], [new F(2 * c * c), 1]] }[kind];      // 原始関数 Σ a t^p
+    const ex = { R: [[2, 't^4'], [-2 * c, 't^2']], D: [[2, 't^2'], [-2 * c, '']], Q: [[2, 't^4'], [-4 * c, 't^2'], [2 * c * c, '']] }[kind];
+    const xc = sumTex([[1, 'x'], [c, '']]), tc = sumTex([[1, 't^2'], [-c, '']]);
+    const val = P.reduce((s, [a, p]) => s.add(a.mul(s1 ** p - s0 ** p)), new F(0)), fT = { R: `x\\sqrt{${xc}}`, D: `\\frac{x}{\\sqrt{${xc}}}`, Q: `\\frac{x^2}{\\sqrt{${xc}}}` }[kind], I = ipInt(fT, `${x0}`, `${x1}`);
+    const pre = { R: `(${tc})t\\cdot 2t`, D: `\\frac{${tc}}{t}\\cdot 2t`, Q: `\\frac{(${tc})^2}{t}\\cdot 2t` }[kind];
+    return mk({ key: `ipe3|S|${c}|${kind}|${s0}|${s1}`, math: I, label: ipLbl(I), ans: `$${numTex(val)}$`,
+      steps: [{ t: 'txt', s: `$t=\\sqrt{${xc}}$ とおくと $x=${tc}$，$dx=2t\\,dt$。$x$ が $${x0}\\to ${x1}$ のとき $t$ は $${s0}\\to ${s1}$` },
+        { t: 'eq', noEval: true, rows: [`${I} &= \\int_{${s0}}^{${s1}}${pre}\\,dt=\\int_{${s0}}^{${s1}}(${sumTex(ex)})\\,dt`, `&= \\left[${sumTex(P.map(([a, p]) => [a, p === 1 ? 't' : `t^${p}`]))}\\right]_{${s0}}^{${s1}}`, `&= ${numTex(val)}`] }],
+      chk: () => ipChkS(x => (kind === 'R' ? x * Math.sqrt(x + c) : (kind === 'D' ? x : x * x) / Math.sqrt(x + c)), x0, x1, val.val()) });
   },
   itBubun(lv){
     const mk = o => this._s3({ unit: 'itBubun', lv, sec: T['ipf' + lv], wide: true, ...o });
@@ -14762,28 +14960,109 @@ Object.assign(SC_GEN, {
         chk: () => ipChkS(x => ibAt(P, 1) && P.reduce((s, c, i) => s + F.of(c).val() * x ** i, 0) * Math.exp(a * x), 0, 1, A.val() * Math.exp(a) - B.val()) });
     };
     if (lv === 1) {
-      const fam = pick(['T', 'T', 'E', 'L']);
+      const fam = pick(['T', 'T', 'E', 'L', 'L', 'B']);
       if (fam === 'T') return trig(1, ri(1, 3));
       if (fam === 'E') return expo([0, 1], pick([1, 2, -1, -2, 3]));
-      // x^n log x（[1,e]）：(n e^{n+1}+1)/(n+1)²
-      const n = ri(0, 3), N = n + 1, val = ipSum([[new F(n, N * N), `E:${N}`], [new F(1, N * N), '']]), I = ipInt(`${ibXp(n)}\\log x`, '1', 'e');
-      const prim = n === 0 ? 'x\\log x-x' : `\\frac{x^${N}}{${N}}\\log x-\\frac{x^${N}}{${N * N}}`;
+      if (fam === 'B') {
+        // ∫₁^b log_B x（b=B^k）：bk−(b−1)/log B。B=e のときは b log b − b + 1
+        const [B, b] = pick([[2, 2], [2, 4], [3, 3], ['e', 2], ['e', 3]]);
+        let fT, val, vv, prim, st;
+        if (B === 'e') { fT = '\\log x'; val = ipSum([[b, ipLog(new F(b))], [1 - b, '']]); vv = b * Math.log(b) - b + 1; prim = 'x\\log x-x'; st = '$\\log x=(x)\'\\log x$ と見て，$\\log x$ を微分する側にして部分積分する。'; }
+        else { const k = Math.round(Math.log(b) / Math.log(B)); fT = `\\log_{${B}} x`; val = `${b * k}-\\frac{${b - 1}}{\\log ${B}}`; vv = b * k - (b - 1) / Math.log(B); prim = `\\frac{1}{\\log ${B}}(x\\log x-x)`; st = `底を $e$ にかえて $\\log_{${B}} x=\\frac{\\log x}{\\log ${B}}$。$\\log x=(x)'\\log x$ と見て部分積分する。`; }
+        const I = ipInt(fT, '1', `${b}`);
+        return mk({ key: `ipf1|B|${B}|${b}`, math: I, label: ipLbl(I), ans: `$${val}$`,
+          steps: [{ t: 'txt', s: st }, { t: 'eq', noEval: true, rows: [`${I} &= \\left[${prim}\\right]_{1}^{${b}}`, `&= ${val}`] }],
+          chk: () => ipChkS(x => Math.log(x) / (B === 'e' ? 1 : Math.log(B)), 1, b, vv) });
+      }
+      // x^n log x（[1,e]）：(n e^{n+1}+1)/(n+1)²。n<0 は log x/x^{−n}
+      const n = pick([-3, -2, 0, 1, 2, 3]), N = n + 1, it = [[new F(n, N * N), `E:${N}`], [new F(1, N * N), '']];
+      const val = ipSum(n < 0 ? it.reverse() : it), I = ipInt(n < 0 ? `\\frac{\\log x}{x^${-n}}` : `${ibXp(n)}\\log x`, '1', 'e');
+      const prim = n === 0 ? 'x\\log x-x' : n === -2 ? '-\\frac{\\log x}{x}-\\frac{1}{x}' : n === -3 ? '-\\frac{\\log x}{2x^2}-\\frac{1}{4x^2}' : `\\frac{x^${N}}{${N}}\\log x-\\frac{x^${N}}{${N * N}}`;
       return mk({ key: `ipf1|L|${n}`, math: I, label: ipLbl(I), ans: `$${val}$`,
-        steps: [{ t: 'txt', s: n === 0 ? '$\\log x=(x)\'\\log x$ と見て，$\\log x$ を微分する側にして部分積分する。' : `$\\log x$ を微分する側，$x^${n === 1 ? '' : n}$ を積分する側にして部分積分する。`.replace('x^$', 'x$') },
+        steps: [{ t: 'txt', s: n === 0 ? '$\\log x=(x)\'\\log x$ と見て，$\\log x$ を微分する側にして部分積分する。' : n < 0 ? `$\\log x$ を微分する側，$\\frac{1}{x^${-n}}$ を積分する側にして部分積分する。` : `$\\log x$ を微分する側，$x^${n === 1 ? '' : n}$ を積分する側にして部分積分する。`.replace('x^$', 'x$') },
           { t: 'eq', noEval: true, rows: [`${I} &= \\left[${prim}\\right]_{1}^{e}`, `&= ${val}`] }],
         chk: () => ipChkS(x => x ** n * Math.log(x), 1, Math.E, (n * Math.exp(N) + 1) / (N * N)) });
     }
     if (lv === 2) {
-      if (Math.random() < 0.5) return trig(2, ri(1, 2));
+      const r2 = Math.random();
+      if (r2 < 0.15) {
+        // x/cos²x=x(tan x)′：[x tan x+log(cos x)]，x/sin²x=x(−1/tan x)′：[−x/tan x+log(sin x)]
+        const cs = Math.random() < 0.5, [lo, hi, LO, HI, items] = pick(cs
+          ? [['0', '\\frac{\\pi}{4}', 0, PI / 4, [[new F(1, 4), '\\pi'], [new F(-1, 2), '\\log 2']]], ['0', '\\frac{\\pi}{3}', 0, PI / 3, [[new F(1, 3), '\\sqrt{3}\\pi'], [new F(-1), '\\log 2']]]]
+          : [['\\frac{\\pi}{4}', '\\frac{\\pi}{2}', PI / 4, PI / 2, [[new F(1, 4), '\\pi'], [new F(1, 2), '\\log 2']]], ['\\frac{\\pi}{6}', '\\frac{\\pi}{2}', PI / 6, PI / 2, [[new F(1, 6), '\\sqrt{3}\\pi'], [new F(1), '\\log 2']]]]);
+        const I = ipInt(`\\frac{x}{${cs ? '\\cos' : '\\sin'}^2 x}`, lo, hi), val = ipSum(items), vv = items[0][0].val() * PI * (items[0][1].includes('sqrt') ? Math.sqrt(3) : 1) + items[1][0].val() * Math.log(2);
+        return mk({ key: `ipf2|X|${cs}|${lo}`, math: I, label: ipLbl(I), ans: `$${val}$`,
+          steps: [{ t: 'txt', s: cs ? '$\\frac{1}{\\cos^2 x}=(\\tan x)\'$ を積分する側，$x$ を微分する側にする。$\\int\\tan x\\,dx=-\\log|\\cos x|+C$' : '$\\frac{1}{\\sin^2 x}=\\left(-\\frac{1}{\\tan x}\\right)\'$ を積分する側，$x$ を微分する側にする。$\\int\\frac{dx}{\\tan x}=\\log|\\sin x|+C$' },
+            { t: 'eq', noEval: true, rows: [cs ? `${I} &= \\left[x\\tan x\\right]_{${lo}}^{${hi}}-\\int_{${lo}}^{${hi}}\\tan x\\,dx=\\left[x\\tan x+\\log(\\cos x)\\right]_{${lo}}^{${hi}}` : `${I} &= \\left[-\\frac{x}{\\tan x}\\right]_{${lo}}^{${hi}}+\\int_{${lo}}^{${hi}}\\frac{dx}{\\tan x}=\\left[-\\frac{x}{\\tan x}+\\log(\\sin x)\\right]_{${lo}}^{${hi}}`, `&= ${val}`] }],
+          chk: () => ipChkS(x => x / (cs ? Math.cos(x) : Math.sin(x)) ** 2, LO, HI, vv) });
+      }
+      if (r2 < 0.3) {
+        // x^{±1/2} log x（[1,b]）：[x^{p+1}/(p+1)·log x − x^{p+1}/(p+1)²]
+        const up = Math.random() < 0.5, b = pick([4, 9, 'e']), q = up ? new F(2, 3) : new F(2), q2 = q.mul(q);   // q=1/(p+1)
+        const S = b === 'e' ? null : up ? Math.sqrt(b) ** 3 : Math.sqrt(b), s = b === 'e' ? 0 : Math.sqrt(b);
+        const val = b === 'e' ? ipSum([[q.mul(2).sub(q2), `E:${up ? 3 : 1}`], [q2, '']]) : ipSum([[q.mul(2 * S), `\\log ${s}`], [q2.mul(1 - S), '']]);
+        const vv = b === 'e' ? q.mul(2).sub(q2).val() * Math.exp(up ? 3 : 1) + q2.val() : q.val() * S * Math.log(b) + q2.val() * (1 - S);
+        const ub = b === 'e' ? 'e^2' : `${b}`, I = ipInt(up ? '\\sqrt{x}\\log x' : '\\frac{\\log x}{\\sqrt{x}}', '1', ub);
+        const prim = up ? '\\frac{2}{3}x\\sqrt{x}\\log x-\\frac{4}{9}x\\sqrt{x}' : '2\\sqrt{x}\\log x-4\\sqrt{x}';
+        return mk({ key: `ipf2|Q|${up}|${b}`, math: I, label: ipLbl(I), ans: `$${val}$`,
+          steps: [{ t: 'txt', s: `$\\log x$ を微分する側，$${up ? 'x^{\\frac{1}{2}}' : 'x^{-\\frac{1}{2}}'}$ を積分する側にする（$\\int ${up ? 'x^{\\frac{1}{2}}' : 'x^{-\\frac{1}{2}}'}dx=${up ? '\\frac{2}{3}x\\sqrt{x}' : '2\\sqrt{x}'}$）。` },
+            { t: 'eq', noEval: true, rows: [`${I} &= \\left[${up ? '\\frac{2}{3}x\\sqrt{x}' : '2\\sqrt{x}'}\\log x\\right]_{1}^{${ub}}-\\int_{1}^{${ub}}${up ? '\\frac{2}{3}\\sqrt{x}' : '\\frac{2}{\\sqrt{x}}'}\\,dx`, `&= \\left[${prim}\\right]_{1}^{${ub}}`, `&= ${val}`] }],
+          chk: () => ipChkS(x => Math.sqrt(x) ** (up ? 1 : -1) * Math.log(x), 1, b === 'e' ? Math.exp(2) : b, vv) });
+      }
+      if (r2 < 0.65) return trig(2, ri(1, 2));
       return expo([ri(-2, 3), ri(-2, 2), 1], pick([1, -1, 2]));
     }
-    const fam = pick(['T', 'E', 'G']);
+    const fam = pick(['T', 'E', 'G', 'G', 'D', 'H', 'Z']);
     if (fam === 'T') return trig(3, 1);
     if (fam === 'E') return expo([0, ri(-1, 1), 0, 1], pick([1, -1]));
-    // x^n (log x)^2（[1,e]）
-    const n = ri(0, 2), N = n + 1, A = new F(1, N).mul(new F(1).sub(new F(2, N)).add(new F(2, N * N))), B = new F(2, N ** 3);
-    const val = ipSum([[A, `E:${N}`], [B.neg(), '']]), I = ipInt(`${ibXp(n)}(\\log x)^2`, '1', 'e');
-    const prim = n === 0 ? 'x(\\log x)^2-2x\\log x+2x' : `\\frac{x^${N}}{${N}}(\\log x)^2-\\frac{2x^${N}}{${N * N}}\\log x+\\frac{2x^${N}}{${N ** 3}}`;
+    if (fam === 'D') {
+      // log x/(x+c)²：[−log x/(x+c)]＋∫dx/(x(x+c))，1/(x(x+c))=(1/c)(1/x−1/(x+c))
+      const c = pick([1, 2]), b = pick([2, 3]), L = {};
+      const addLog = (m, co) => { for (let p = 2; m > 1; p++) while (m % p === 0) { m /= p; L[p] = (L[p] || new F(0)).add(co); } };
+      addLog(b, new F(-1, b + c)); addLog(b, new F(1, c)); addLog(b + c, new F(-1, c)); addLog(1 + c, new F(1, c));
+      const items = Object.keys(L).map(Number).sort((x, y) => x - y).map(p => [L[p], `\\log ${p}`]).sort((x, y) => (y[0].n > 0) - (x[0].n > 0)), val = ipSum(items);
+      const vv = -Math.log(b) / (b + c) + (Math.log(b) - Math.log(b + c) + Math.log(1 + c)) / c, I = ipInt(`\\frac{\\log x}{(x+${c})^2}`, '1', `${b}`), ci = c === 1 ? '' : `\\frac{1}{${c}}`;
+      return mk({ key: `ipf3|D|${c}|${b}`, math: I, label: ipLbl(I), ans: `$${val}$`,
+        steps: [{ t: 'txt', s: `$\\frac{1}{(x+${c})^2}=\\left(-\\frac{1}{x+${c}}\\right)'$ を積分する側，$\\log x$ を微分する側にする。$\\frac{1}{x(x+${c})}=${c === 1 ? '\\frac{1}{x}-\\frac{1}{x+1}' : `${ci}\\left(\\frac{1}{x}-\\frac{1}{x+${c}}\\right)`}$` },
+          { t: 'eq', noEval: true, rows: [`${I} &= \\left[-\\frac{\\log x}{x+${c}}\\right]_{1}^{${b}}+\\int_{1}^{${b}}\\frac{dx}{x(x+${c})}`, `&= -\\frac{\\log ${b}}{${b + c}}+${ci}\\left[\\log\\frac{x}{x+${c}}\\right]_{1}^{${b}}`, `&= ${val}`] }],
+        chk: () => ipChkS(x => Math.log(x) / (x + c) ** 2, 1, b, vv) });
+    }
+    if (fam === 'H') {
+      const k = pick([0, 1, 2, 3]);
+      if (k < 2) {
+        // log(x²+1)：x log(x²+1) − ∫(2 − 2/(x²+1))dx，∫dx/(x²+1) は x=tanθ
+        const U = k ? '\\sqrt{3}' : '1', Th = k ? '\\frac{\\pi}{3}' : '\\frac{\\pi}{4}', I = ipInt('\\log(x^2+1)', '0', U);
+        const items = k ? [[new F(2), '\\sqrt{3}\\log 2'], [new F(-2), '\\sqrt{3}'], [new F(2, 3), '\\pi']] : [[new F(1), '\\log 2'], [new F(-2), ''], [new F(1, 2), '\\pi']], val = ipSum(items);
+        const vv = k ? 2 * Math.sqrt(3) * Math.log(2) - 2 * Math.sqrt(3) + 2 * PI / 3 : Math.log(2) - 2 + PI / 2;
+        return mk({ key: `ipf3|H|${k}`, math: I, label: ipLbl(I), ans: `$${val}$`,
+          steps: [{ t: 'txt', s: `$\\log(x^2+1)=(x)'\\log(x^2+1)$ と見て部分積分する。$\\frac{2x^2}{x^2+1}=2-\\frac{2}{x^2+1}$，$\\int_{0}^{${U}}\\frac{dx}{x^2+1}$ は $x=\\tan\\theta$ とおいて $\\int_{0}^{${Th}}d\\theta=${Th}$` },
+            { t: 'eq', noEval: true, rows: [`${I} &= \\left[x\\log(x^2+1)\\right]_{0}^{${U}}-\\int_{0}^{${U}}\\frac{2x^2}{x^2+1}\\,dx`, `&= ${k ? '2\\sqrt{3}\\log 2' : '\\log 2'}-\\int_{0}^{${U}}\\left(2-\\frac{2}{x^2+1}\\right)dx=${k ? '2\\sqrt{3}\\log 2' : '\\log 2'}-${k ? '2\\sqrt{3}' : '2'}+2\\cdot ${Th}`, `&= ${val}`] }],
+          chk: () => ipChkS(x => Math.log(x * x + 1), 0, k ? Math.sqrt(3) : 1, vv) });
+      }
+      // log(x+√(x²+1))：微分すると 1/√(x²+1)，∫ = x log(…) − √(x²+1)
+      const [U, uv, lg, items, vv] = k === 2 ? ['\\frac{3}{4}', 0.75, 2, [[new F(3, 4), '\\log 2'], [new F(-1, 4), '']], 0.75 * Math.log(2) - 0.25] : ['\\frac{4}{3}', 4 / 3, 3, [[new F(4, 3), '\\log 3'], [new F(-2, 3), '']], 4 / 3 * Math.log(3) - 2 / 3];
+      const r = '\\sqrt{x^2+1}', I = ipInt(`\\log(x+${r})`, '0', U), val = ipSum(items);
+      return mk({ key: `ipf3|H|${k}`, math: I, label: ipLbl(I), ans: `$${val}$`,
+        steps: [{ t: 'txt', s: `$\\{\\log(x+${r})\\}'=\\frac{1+\\frac{x}{${r}}}{x+${r}}=\\frac{1}{${r}}$。$(x)'\\log(x+${r})$ と見て部分積分する。$x=${U}$ のとき $${r}=${k === 2 ? '\\frac{5}{4}' : '\\frac{5}{3}'}$，$x+${r}=${lg}$` },
+          { t: 'eq', noEval: true, rows: [`${I} &= \\left[x\\log(x+${r})\\right]_{0}^{${U}}-\\int_{0}^{${U}}\\frac{x}{${r}}\\,dx`, `&= \\left[x\\log(x+${r})-${r}\\right]_{0}^{${U}}`, `&= ${val}`] }],
+        chk: () => ipChkS(x => Math.log(x + Math.sqrt(x * x + 1)), 0, uv, vv) });
+    }
+    if (fam === 'Z') {
+      // x^{2k−1}sin x^k・x^{2k−1}cos x^k：t=x^k で (1/k)∫₀^U t sin t（t cos t）dt
+      const k = pick([2, 3]), sn = Math.random() < 0.5, half = Math.random() < 0.5, Ut = half ? '\\frac{\\pi}{2}' : '\\pi', Uv = half ? PI / 2 : PI;
+      const ub = k === 2 ? `\\sqrt{${Ut}}` : `\\sqrt[3]{${Ut}}`, kk = new F(1, k);
+      const items = sn ? (half ? [[kk, '']] : [[kk, '\\pi']]) : (half ? [[kk.div(2), '\\pi'], [kk.neg(), '']] : [[kk.mul(-2), '']]), val = ipSum(items);
+      const vv = (sn ? (half ? 1 : PI) : (half ? PI / 2 - 1 : -2)) / k, fn = sn ? '\\sin' : '\\cos', xk = `x^${k}`;
+      const I = ipInt(`x^${2 * k - 1}${fn} ${xk}`, '0', ub), prim = sn ? '-t\\cos t+\\sin t' : 't\\sin t+\\cos t';
+      return mk({ key: `ipf3|Z|${k}|${sn}|${half}`, math: I, label: ipLbl(I), ans: `$${val}$`,
+        steps: [{ t: 'txt', s: `$t=${xk}$ とおくと $dt=${k}${k === 2 ? 'x' : 'x^2'}\\,dx$，$x^${2 * k - 1}\\,dx=${xk}\\cdot ${k === 2 ? 'x' : 'x^2'}\\,dx=\\frac{1}{${k}}t\\,dt$。$x$ が $0\\to ${ub}$ のとき $t$ は $0\\to ${Ut}$。そのあと $t$ を微分する側にして部分積分する。` },
+          { t: 'eq', noEval: true, rows: [`${I} &= \\frac{1}{${k}}\\int_{0}^{${Ut}}t${fn} t\\,dt`, `&= \\frac{1}{${k}}\\left[${prim}\\right]_{0}^{${Ut}}`, `&= ${val}`] }],
+        chk: () => ipChkS(x => x ** (2 * k - 1) * (sn ? Math.sin(x ** k) : Math.cos(x ** k)), 0, Uv ** (1 / k), vv) });
+    }
+    // x^n (log x)^2（[1,e]）。n=−2 は (log x/x)²
+    const n = pick([-2, 0, 1, 2]), N = n + 1, A = new F(1, N).mul(new F(1).sub(new F(2, N)).add(new F(2, N * N))), B = new F(2, N ** 3);
+    const val = ipSum(n < 0 ? [[B.neg(), ''], [A, `E:${N}`]] : [[A, `E:${N}`], [B.neg(), '']]), I = ipInt(n < 0 ? '\\left(\\frac{\\log x}{x}\\right)^2' : `${ibXp(n)}(\\log x)^2`, '1', 'e');
+    const prim = n === 0 ? 'x(\\log x)^2-2x\\log x+2x' : n < 0 ? '-\\frac{(\\log x)^2}{x}-\\frac{2\\log x}{x}-\\frac{2}{x}' : (co => `${co(new F(1, N))}(\\log x)^2-${co(new F(2, N * N))}\\log x+${co(new F(2, N ** 3))}`)(c => c.d === 1 ? `${c.n === 1 ? '' : c.n}x^${N}` : `\\frac{${c.n === 1 ? '' : c.n}x^${N}}{${c.d}}`);
     return mk({ key: `ipf3|G|${n}`, math: I, label: ipLbl(I), ans: `$${val}$`,
       steps: [{ t: 'txt', s: '$(\\log x)^2$ を微分する側にして部分積分を2回行う（2回目は $\\log x$ を微分する側）。' },
         { t: 'eq', noEval: true, rows: [`${I} &= \\left[${prim}\\right]_{1}^{e}`, `&= ${val}`] }],
@@ -14792,6 +15071,30 @@ Object.assign(SC_GEN, {
   itKufu(lv){
     const mk = o => this._s3({ unit: 'itKufu', lv, sec: T['ipg' + lv], wide: true, ...o });
     const PI = Math.PI;
+    if (lv === 1 && Math.random() < 0.2) {
+      // tan²x=1/cos²x−1，1/tan²x=1/sin²x−1
+      const tn = Math.random() < 0.5, [lo, hi, LO, HI, val, vv] = pick(tn
+        ? [['0', '\\frac{\\pi}{4}', 0, PI / 4, '1-\\frac{\\pi}{4}', 1 - PI / 4], ['0', '\\frac{\\pi}{3}', 0, PI / 3, '\\sqrt{3}-\\frac{\\pi}{3}', Math.sqrt(3) - PI / 3], ['\\frac{\\pi}{6}', '\\frac{\\pi}{3}', PI / 6, PI / 3, '\\frac{2\\sqrt{3}}{3}-\\frac{\\pi}{6}', 2 / Math.sqrt(3) - PI / 6]]
+        : [['\\frac{\\pi}{4}', '\\frac{\\pi}{2}', PI / 4, PI / 2, '1-\\frac{\\pi}{4}', 1 - PI / 4], ['\\frac{\\pi}{6}', '\\frac{\\pi}{2}', PI / 6, PI / 2, '\\sqrt{3}-\\frac{\\pi}{3}', Math.sqrt(3) - PI / 3], ['\\frac{\\pi}{6}', '\\frac{\\pi}{3}', PI / 6, PI / 3, '\\frac{2\\sqrt{3}}{3}-\\frac{\\pi}{6}', 2 / Math.sqrt(3) - PI / 6]]);
+      const I = ipInt(tn ? '\\tan^2 x' : '\\frac{1}{\\tan^2 x}', lo, hi);
+      return mk({ key: `ipg1|N|${tn}|${lo}|${hi}`, math: I, label: ipLbl(I), ans: `$${val}$`,
+        steps: [{ t: 'txt', s: tn ? '$1+\\tan^2 x=\\frac{1}{\\cos^2 x}$ より $\\tan^2 x=\\frac{1}{\\cos^2 x}-1$' : '$1+\\frac{1}{\\tan^2 x}=\\frac{1}{\\sin^2 x}$ より $\\frac{1}{\\tan^2 x}=\\frac{1}{\\sin^2 x}-1$' },
+          { t: 'eq', noEval: true, rows: [`${I} &= \\left[${tn ? '\\tan x-x' : '-\\frac{1}{\\tan x}-x'}\\right]_{${lo}}^{${hi}}`, `&= ${val}`] }],
+        chk: () => ipChkS(x => tn ? Math.tan(x) ** 2 : 1 / Math.tan(x) ** 2, LO, HI, vv) });
+    }
+    if (lv === 1 && Math.random() < 0.4) {
+      // 割り算：(x+c)(x+p)+r を x+c でわる。1次のときは (kx+m)/(x+c)=k+r/(x+c)
+      const c = pick([1, 2]), quad = Math.random() < 0.6, [x0, x1] = pick([[0, 1], [0, 2], [1, 2]]), r = pick([1, 2, 3, -1, -2]);
+      let num, qT, prim, rat, p = 0, k = 1;
+      if (quad) { p = pick([-2, -1, 0, 1, 2].filter(v => v !== -c)); num = [c * p + r, c + p, 1]; qT = sumTex([[1, 'x'], [p, '']]); prim = sumTex([[new F(1, 2), 'x^2'], [p, 'x']]); rat = new F(x1 * x1 - x0 * x0, 2).add(new F(p * (x1 - x0))); }
+      else { k = pick([1, 2, 3]); num = [k * c + r, k]; qT = `${k}`; prim = `${k === 1 ? '' : k}x`; rat = new F(k * (x1 - x0)); }
+      const nT = ibPolyTex(num), I = ipInt(`\\frac{${nT}}{x+${c}}`, `${x0}`, `${x1}`), lr = new F(x1 + c, x0 + c);
+      const val = ipSum([[rat, ''], [r, ipLog(lr)]]), vv = rat.val() + r * Math.log(lr.val()), rT = `${r < 0 ? '-' : '+'}\\frac{${Math.abs(r)}}{x+${c}}`;
+      return mk({ key: `ipg1|W|${c}|${quad}|${p}|${k}|${r}|${x0}|${x1}`, math: I, label: ipLbl(I), ans: `$${val}$`,
+        steps: [{ t: 'txt', s: `分子を $x+${c}$ でわると，商 $${qT}$，余り $${r}$。$\\frac{${nT}}{x+${c}}=${qT}${rT}$` },
+          { t: 'eq', noEval: true, rows: [`${I} &= \\left[${prim}${r < 0 ? '-' : '+'}${Math.abs(r) === 1 ? '' : Math.abs(r)}\\log(x+${c})\\right]_{${x0}}^{${x1}}`, `&= ${val}`] }],
+        chk: () => ipChkS(x => num.reduce((s, a, i) => s + a * x ** i, 0) / (x + c), x0, x1, vv) });
+    }
     if (lv === 1) {
       // 積→和。U=π/2 または π
       let m, n, ty, U, val, tries = 0;
@@ -14812,7 +15115,41 @@ Object.assign(SC_GEN, {
         chk: () => ipChkS(g, 0, U.val() * PI, val.val()) });
     }
     if (lv === 2) {
-      const fam = pick(['S', 'S', 'Q', 'C']);
+      const fam = pick(['S', 'S', 'Q', 'C', 'X', 'D', 'H']);
+      if (fam === 'X') {
+        // x sin²x・x cos²x：次数を下げてから部分積分
+        const sn = Math.random() < 0.5, u = pick([new F(1), new F(1, 2), new F(1, 4)]), uT = ipPi(u), U = u.val() * PI, sg = sn ? -1 : 1;
+        // ∫₀^U x(1±cos2x)/2 = U²/4 ± [x sin2x/4 + cos2x/8]₀^U
+        const s2 = Math.round(Math.sin(2 * U)), c2 = Math.round(Math.cos(2 * U));
+        const val = ipSum([[u.mul(u).div(4), '\\pi^2'], [u.mul(s2 * sg).div(4), '\\pi'], [new F(sg * (c2 - 1), 8), '']]);
+        const vv = U * U / 4 + sg * (U * s2 / 4 + (c2 - 1) / 8), fn = sn ? '\\sin' : '\\cos';
+        const I = ipInt(`x${fn}^2 x`, '0', uT);
+        return mk({ key: `ipg2|X|${sn}|${u.d}`, math: I, label: ipLbl(I), ans: `$${val}$`,
+          steps: [{ t: 'txt', s: `$${fn}^2 x=\\frac{1${sn ? '-' : '+'}\\cos 2x}{2}$ より $x${fn}^2 x=\\frac{x}{2}${sn ? '-' : '+'}\\frac{1}{2}x\\cos 2x$。後ろは $x$ を微分する側にして部分積分：$\\int x\\cos 2x\\,dx=\\frac{1}{2}x\\sin 2x+\\frac{1}{4}\\cos 2x+C$` },
+            { t: 'eq', noEval: true, rows: [`${I} &= \\left[\\frac{x^2}{4}${sn ? '-' : '+'}\\frac{1}{4}x\\sin 2x${sn ? '-' : '+'}\\frac{1}{8}\\cos 2x\\right]_{0}^{${uT}}`, `&= ${val}`] }],
+          chk: () => ipChkS(x => x * (sn ? Math.sin(x) : Math.cos(x)) ** 2, 0, U, vv) });
+      }
+      if (fam === 'D') {
+        // sin x cos x cos 2x = ½ sin 2x cos 2x = ¼ sin 4x
+        const [uT, U, v] = pick([['\\frac{\\pi}{8}', PI / 8, new F(1, 16)], ['\\frac{\\pi}{4}', PI / 4, new F(1, 8)], ['\\frac{\\pi}{12}', PI / 12, new F(1, 32)], ['\\frac{\\pi}{6}', PI / 6, new F(3, 32)]]);
+        const I = ipInt('\\sin x\\cos x\\cos 2x', '0', uT);
+        return mk({ key: `ipg2|D|${uT}`, math: I, label: ipLbl(I), ans: `$${numTex(v)}$`,
+          steps: [{ t: 'txt', s: '2倍角の公式を2回使う：$\\sin x\\cos x=\\frac{1}{2}\\sin 2x$，$\\sin 2x\\cos 2x=\\frac{1}{2}\\sin 4x$ より $\\sin x\\cos x\\cos 2x=\\frac{1}{4}\\sin 4x$' },
+            { t: 'eq', noEval: true, rows: [`${I} &= \\left[-\\frac{1}{16}\\cos 4x\\right]_{0}^{${uT}}`, `&= ${numTex(v)}`] }],
+          chk: () => ipChkS(x => Math.sin(x) * Math.cos(x) * Math.cos(2 * x), 0, U, v.val()) });
+      }
+      if (fam === 'H') {
+        // √((1−cos)/(1+cos))=tan(x/2)，√((1+cos)/(1−cos))=1/tan(x/2)（区間の中で正）
+        const tn = Math.random() < 0.5, [lo, hi, LO, HI, items] = pick(tn
+          ? [['0', '\\frac{\\pi}{2}', 0, PI / 2, [[1, '\\log 2']]], ['0', '\\frac{2}{3}\\pi', 0, 2 * PI / 3, [[2, '\\log 2']]], ['0', '\\frac{\\pi}{3}', 0, PI / 3, [[2, '\\log 2'], [-1, '\\log 3']]]]
+          : [['\\frac{\\pi}{2}', '\\pi', PI / 2, PI, [[1, '\\log 2']]], ['\\frac{\\pi}{3}', '\\pi', PI / 3, PI, [[2, '\\log 2']]], ['\\frac{2}{3}\\pi', '\\pi', 2 * PI / 3, PI, [[2, '\\log 2'], [-1, '\\log 3']]]]);
+        const fT = tn ? '\\sqrt{\\frac{1-\\cos x}{1+\\cos x}}' : '\\sqrt{\\frac{1+\\cos x}{1-\\cos x}}', I = ipInt(fT, lo, hi), val = ipSum(items);
+        const vv = items.reduce((s, [c, l]) => s + c * Math.log(l.includes('2') ? 2 : 3), 0);
+        return mk({ key: `ipg2|H|${tn}|${lo}`, math: I, label: ipLbl(I), ans: `$${val}$`,
+          steps: [{ t: 'txt', s: `$1-\\cos x=2\\sin^2\\frac{x}{2}$，$1+\\cos x=2\\cos^2\\frac{x}{2}$ より，$${lo}\\leqq x\\leqq ${hi}$ では $${fT}=${tn ? '\\tan\\frac{x}{2}=\\frac{\\sin\\frac{x}{2}}{\\cos\\frac{x}{2}}' : '\\frac{\\cos\\frac{x}{2}}{\\sin\\frac{x}{2}}'}$（$f'/f$ の形）` },
+            { t: 'eq', noEval: true, rows: [`${I} &= \\left[${tn ? '-2\\log\\left(\\cos\\frac{x}{2}\\right)' : '2\\log\\left(\\sin\\frac{x}{2}\\right)'}\\right]_{${lo}}^{${hi}}`, `&= ${val}`] }],
+          chk: () => ipChkS(x => Math.sqrt(tn ? (1 - Math.cos(x)) / (1 + Math.cos(x)) : (1 + Math.cos(x)) / (1 - Math.cos(x))), LO, HI, vv) });
+      }
       if (fam === 'S') {
         // [被積分関数, 上端, 値, 値の数, f, 角のある所, 変形]
         const r2 = Math.SQRT2, L = [
@@ -14852,6 +15189,56 @@ Object.assign(SC_GEN, {
           { t: 'eq', noEval: true, rows: [`${I} &= \\left[${sn ? '-\\cos x+\\frac{\\cos^3 x}{3}' : '\\sin x-\\frac{\\sin^3 x}{3}'}\\right]_{0}^{${uT}}`, `&= ${numTex(v)}`] }],
         chk: () => ipChkS(x => (sn ? Math.sin(x) : Math.cos(x)) ** 3, 0, U, v.val()) });
     }
+    const r3 = Math.random();
+    if (r3 < 0.15) {
+      // 同じ因数がくり返す部分分数：1/(x(x+c)²)・1/(x²(x+c))
+      const c = pick([1, 2]), sq = Math.random() < 0.5, [x0, x1] = pick([[1, 2], [1, 3], [2, 4]]), c2 = new F(1, c * c), ci = new F(1, c);
+      let rat, R, pf, prim, f;
+      if (sq) { rat = ci.mul(new F(1, x1 + c).sub(new F(1, x0 + c))); R = new F(x1 * (x0 + c), x0 * (x1 + c)); f = x => 1 / (x * (x + c) ** 2);
+        pf = c === 1 ? '\\frac{1}{x}-\\frac{1}{x+1}-\\frac{1}{(x+1)^2}' : `\\frac{1}{4x}-\\frac{1}{4(x+2)}-\\frac{1}{2(x+2)^2}`;
+        prim = c === 1 ? '\\log\\frac{x}{x+1}+\\frac{1}{x+1}' : '\\frac{1}{4}\\log\\frac{x}{x+2}+\\frac{1}{2(x+2)}'; }
+      else { rat = ci.mul(new F(1, x0).sub(new F(1, x1))); R = new F((x1 + c) * x0, (x0 + c) * x1); f = x => 1 / (x * x * (x + c));
+        pf = c === 1 ? '\\frac{1}{x^2}-\\frac{1}{x}+\\frac{1}{x+1}' : '\\frac{1}{2x^2}-\\frac{1}{4x}+\\frac{1}{4(x+2)}';
+        prim = c === 1 ? '-\\frac{1}{x}+\\log\\frac{x+1}{x}' : '-\\frac{1}{2x}+\\frac{1}{4}\\log\\frac{x+2}{x}'; }
+      const lT = `${c === 1 ? '' : '\\frac{1}{4}'}${ipLog(R)}`, rT = numTex(rat), val = R.n === R.d ? rT : R.n > R.d ? `${lT}${rat.n < 0 ? '' : '+'}${rT}` : `${rT}+${lT}`;
+      const vv = rat.val() + c2.val() * Math.log(R.val()), den = sq ? `x(x+${c})^2` : `x^2(x+${c})`, I = ipInt(`\\frac{1}{${den}}`, `${x0}`, `${x1}`);
+      return mk({ key: `ipg3|K|${sq}|${c}|${x0}|${x1}`, math: I, label: ipLbl(I), ans: `$${val}$`,
+        steps: [{ t: 'txt', s: `同じ因数が2回あるので，$\\frac{1}{${den}}=${sq ? `\\frac{a}{x}+\\frac{b}{x+${c}}+\\frac{d}{(x+${c})^2}` : `\\frac{a}{x^2}+\\frac{b}{x}+\\frac{d}{x+${c}}`}$ とおいて係数を決めると $\\frac{1}{${den}}=${pf}$` },
+          { t: 'eq', noEval: true, rows: [`${I} &= \\left[${prim}\\right]_{${x0}}^{${x1}}`, `&= ${val}`] }],
+        chk: () => ipChkS(f, x0, x1, vv) });
+    }
+    if (r3 < 0.3) {
+      // 1/cos x=cos x/(1−sin²x)（t=sin x），1/sin x=sin x/(1−cos²x)（t=cos x）
+      const cs = Math.random() < 0.5, j = ri(0, 2);
+      const tT = ['\\frac{1}{2}', '\\frac{\\sqrt{2}}{2}', '\\frac{\\sqrt{3}}{2}'][j], mid = ['3', '(3+2\\sqrt{2})', '(7+4\\sqrt{3})'][j], val = ['\\frac{\\log 3}{2}', '\\log(\\sqrt{2}+1)', '\\log(2+\\sqrt{3})'][j];
+      const vv = [Math.log(3) / 2, Math.log(Math.SQRT2 + 1), Math.log(2 + Math.sqrt(3))][j];
+      const [lo, hi, LO, HI] = cs ? ['0', ['\\frac{\\pi}{6}', '\\frac{\\pi}{4}', '\\frac{\\pi}{3}'][j], 0, [PI / 6, PI / 4, PI / 3][j]] : [['\\frac{\\pi}{3}', '\\frac{\\pi}{4}', '\\frac{\\pi}{6}'][j], '\\frac{\\pi}{2}', [PI / 3, PI / 4, PI / 6][j], PI / 2];
+      const I = ipInt(`\\frac{1}{${cs ? '\\cos' : '\\sin'} x}`, lo, hi);
+      return mk({ key: `ipg3|R|${cs}|${j}`, math: I, label: ipLbl(I), ans: `$${val}$`,
+        steps: [{ t: 'txt', s: cs ? `$\\frac{1}{\\cos x}=\\frac{\\cos x}{\\cos^2 x}=\\frac{\\cos x}{1-\\sin^2 x}$。$t=\\sin x$ とおくと $dt=\\cos x\\,dx$，$x$ が $${lo}\\to ${hi}$ のとき $t$ は $0\\to ${tT}$`
+            : `$\\frac{1}{\\sin x}=\\frac{\\sin x}{\\sin^2 x}=\\frac{\\sin x}{1-\\cos^2 x}$。$t=\\cos x$ とおくと $dt=-\\sin x\\,dx$，$x$ が $${lo}\\to ${hi}$ のとき $t$ は $${tT}\\to 0$（向きを入れかえて符号を消す）` },
+          { t: 'eq', noEval: true, rows: [`${I} &= \\int_{0}^{${tT}}\\frac{dt}{1-t^2}=\\frac{1}{2}\\int_{0}^{${tT}}\\left(\\frac{1}{1+t}+\\frac{1}{1-t}\\right)dt`, `&= \\frac{1}{2}\\left[\\log\\frac{1+t}{1-t}\\right]_{0}^{${tT}}=\\frac{1}{2}\\log ${mid}`, `&= ${val}`] }],
+        chk: () => ipChkS(x => 1 / (cs ? Math.cos(x) : Math.sin(x)), LO, HI, vv) });
+    }
+    if (r3 < 0.45) {
+      // (a+sin x)/(1+cos x)：a/(2cos²(x/2)) と −(1+cos x)′/(1+cos x)
+      const a = pick([1, 2]), j = ri(0, 2), hi = ['\\frac{\\pi}{2}', '\\frac{2}{3}\\pi', '\\frac{\\pi}{3}'][j], HI = [PI / 2, 2 * PI / 3, PI / 3][j];
+      const items = [[[a, '']], [[a, '\\sqrt{3}']], [[new F(a, 3), '\\sqrt{3}']]][j].concat([[[1, '\\log 2']], [[2, '\\log 2']], [[2, '\\log 2'], [-1, '\\log 3']]][j]);
+      const val = ipSum(items), vv = Math.tan(HI / 2) * a - Math.log(1 + Math.cos(HI)) + Math.log(2), I = ipInt(`\\frac{${a}+\\sin x}{1+\\cos x}`, '0', hi);
+      return mk({ key: `ipg3|A|${a}|${j}`, math: I, label: ipLbl(I), ans: `$${val}$`,
+        steps: [{ t: 'txt', s: `2つに分ける。$1+\\cos x=2\\cos^2\\frac{x}{2}$ より $\\frac{${a}}{1+\\cos x}=\\frac{${a}}{2\\cos^2\\frac{x}{2}}$，$\\frac{\\sin x}{1+\\cos x}=-\\frac{(1+\\cos x)'}{1+\\cos x}$` },
+          { t: 'eq', noEval: true, rows: [`${I} &= \\left[${a === 1 ? '' : a}\\tan\\frac{x}{2}-\\log(1+\\cos x)\\right]_{0}^{${hi}}`, `&= ${val}`] }],
+        chk: () => ipChkS(x => (a + Math.sin(x)) / (1 + Math.cos(x)), 0, HI, vv) });
+    }
+    if (r3 < 0.55) {
+      // sin3x/cos x = 2 sin2x − tan x：[−cos2x+log(cos x)]
+      const [lo, hi, LO, HI, items] = pick([['0', '\\frac{\\pi}{4}', 0, PI / 4, [[1, ''], [new F(-1, 2), '\\log 2']]], ['0', '\\frac{\\pi}{3}', 0, PI / 3, [[new F(3, 2), ''], [-1, '\\log 2']]], ['\\frac{\\pi}{6}', '\\frac{\\pi}{3}', PI / 6, PI / 3, [[1, ''], [new F(-1, 2), '\\log 3']]]]);
+      const val = ipSum(items), vv = -Math.cos(2 * HI) + Math.cos(2 * LO) + Math.log(Math.cos(HI) / Math.cos(LO)), I = ipInt('\\frac{\\sin 3x}{\\cos x}', lo, hi);
+      return mk({ key: `ipg3|T|${lo}|${hi}`, math: I, label: ipLbl(I), ans: `$${val}$`,
+        steps: [{ t: 'txt', s: '3倍角の公式 $\\sin 3x=3\\sin x-4\\sin^3 x=\\sin x(4\\cos^2 x-1)$ より $\\frac{\\sin 3x}{\\cos x}=4\\sin x\\cos x-\\frac{\\sin x}{\\cos x}=2\\sin 2x-\\tan x$' },
+          { t: 'eq', noEval: true, rows: [`${I} &= \\left[-\\cos 2x+\\log(\\cos x)\\right]_{${lo}}^{${hi}}`, `&= ${val}`] }],
+        chk: () => ipChkS(x => Math.sin(3 * x) / Math.cos(x), LO, HI, vv) });
+    }
     // 部分分数：A/(x+a)+B/(x+b)
     const [a, b] = pick([[0, 1], [0, 2], [1, 2], [0, 3], [1, 3], [-1, 1], [2, 3]]), one = Math.random() < 0.5;
     let A, B; if (one) { A = new F(1, b - a); B = A.neg(); } else { do { A = new F(ri(-2, 2)); B = new F(ri(-2, 2)); } while (A.zero || B.zero || A.add(B).zero); }
@@ -14870,6 +15257,195 @@ Object.assign(SC_GEN, {
       steps: [...(expd ? [{ t: 'txt', s: `$${den}=${fa()}${fb}$` }] : []), { t: 'txt', s: `部分分数に分けると $\\frac{${numr}}{${fa()}${fb}}=${pf}$` },
         { t: 'eq', noEval: true, rows: [`${I} &= \\left[${prim}\\right]_{${x0}}^{${x1}}`, `&= ${val}`] }],
       chk: () => ipChkS(x => (one ? 1 : A.add(B).val() * x + A.mul(b).add(B.mul(a)).val()) / ((x + a) * (x + b)), x0, x1, vv) });
+  },
+  // ---------- 偶関数・奇関数の定積分（積分パターン_偶奇.js）----------
+  itGuki(lv){
+    const mk = o => this._s3({ unit: 'itGuki', lv, sec: T['iph' + lv], wide: true, ...o });
+    const PI = Math.PI;
+    if (lv === 1) {
+      // ∫_{−a}^{a}(c4x⁴+c3x³+c2x²+c1x+c0)=2(c4a⁵/5+c2a³/3+c0a)
+      let c, a, ok = false;
+      for (let t = 0; t < 300 && !ok; t++) {
+        a = ri(1, 3); c = [ri(-3, 3), ri(-3, 3), ri(-3, 3), pick([0, 0, 1, -1, 2]), a <= 2 ? pick([0, 0, 0, 1]) : 0];
+        ok = (c[1] || c[3]) && (c[0] || c[2] || c[4]) && c.filter(v => v).length >= 3 && (c[3] || c[4] || c[2]);
+      }
+      const ev = c.map((v, i) => i % 2 ? 0 : v), od = c.map((v, i) => i % 2 ? v : 0);
+      const v = new F(2 * c[4] * a ** 5, 5).add(new F(2 * c[2] * a ** 3, 3)).add(new F(2 * c[0] * a));
+      const fT = ibPolyTex(c), I = ipInt(`(${fT})`, `-${a}`, `${a}`);
+      const prim = sumTex([[new F(c[4], 5), 'x^5'], [new F(c[2], 3), 'x^3'], [c[0], 'x']]);
+      return mk({ key: `iph1|${c}|${a}`, math: I, label: ipLbl(I), ans: `$${numTex(v)}$`,
+        steps: [{ t: 'txt', s: `$${ibPolyTex(od)}$ は奇関数なので $\\int_{-${a}}^{${a}}$ で $0$。$${ibPolyTex(ev)}$ は偶関数なので $2\\int_{0}^{${a}}$ にする。` },
+          { t: 'eq', noEval: true, rows: [`${I} &= 2\\int_{0}^{${a}}(${ibPolyTex(ev)})\\,dx`, `&= 2\\left[${prim}\\right]_{0}^{${a}}`, `&= ${numTex(v)}`] }],
+        chk: () => ipChkS(x => c.reduce((s, k, i) => s + k * x ** i, 0), -a, a, v.val()) });
+    }
+    if (lv === 2) {
+      // 奇関数＋偶関数（三角関数）。偶関数の部分：2∫₀^U
+      const ODD = [['x\\cos x', x => x * Math.cos(x)], ['x^3\\cos x', x => x ** 3 * Math.cos(x)], ['\\sin^3 x', x => Math.sin(x) ** 3], ['x^2\\sin x', x => x * x * Math.sin(x)], ['\\sin x\\cos^2 x', x => Math.sin(x) * Math.cos(x) ** 2], ['x\\cos 2x', x => x * Math.cos(2 * x)]];
+      const UT = { 2: '\\frac{\\pi}{2}', 3: '\\frac{\\pi}{3}', 4: '\\frac{\\pi}{4}', 6: '\\frac{\\pi}{6}' };
+      // [偶関数, f, 2∫₀^U の原始関数（[ ] の中と前の係数）, {U の分母: 値}]
+      const EVEN = [
+        ['\\cos x', x => Math.cos(x), ['2', '\\sin x'], { 2: '2', 3: '\\sqrt{3}', 6: '1', 4: '\\sqrt{2}' }, U => 2 * Math.sin(U)],
+        ['\\cos^2 x', x => Math.cos(x) ** 2, ['', 'x+\\frac{1}{2}\\sin 2x'], { 2: '\\frac{\\pi}{2}', 4: '\\frac{\\pi}{4}+\\frac{1}{2}', 3: '\\frac{\\pi}{3}+\\frac{\\sqrt{3}}{4}' }, U => U + Math.sin(2 * U) / 2],
+        ['\\sin^2 x', x => Math.sin(x) ** 2, ['', 'x-\\frac{1}{2}\\sin 2x'], { 2: '\\frac{\\pi}{2}', 4: '\\frac{\\pi}{4}-\\frac{1}{2}', 3: '\\frac{\\pi}{3}-\\frac{\\sqrt{3}}{4}' }, U => U - Math.sin(2 * U) / 2],
+        ['x\\sin x', x => x * Math.sin(x), ['2', '-x\\cos x+\\sin x'], { 2: '2', 3: '\\sqrt{3}-\\frac{\\pi}{3}', 6: '1-\\frac{\\sqrt{3}\\pi}{6}' }, U => 2 * (Math.sin(U) - U * Math.cos(U))]];
+      const ei = ri(0, EVEN.length - 1), [eT, ef, [pc, pr], tab, ev] = EVEN[ei], d = +pick(Object.keys(tab)), U = PI / d, val = tab[d];
+      const oi = ri(0, ODD.length - 1), [oT, of] = ODD[oi], first = Math.random() < 0.5;
+      const fT = first ? `${oT}+${eT}` : `${eT}+${oT}`, I = ipInt(`(${fT})`, `-${UT[d]}`, UT[d]);
+      const why = { 0: '$x$ は奇関数，$\\cos x$ は偶関数', 1: '$x^3$ は奇関数，$\\cos x$ は偶関数', 2: '$\\sin x$ は奇関数で，それを3回かけたもの', 3: '$x^2$ は偶関数，$\\sin x$ は奇関数', 4: '$\\sin x$ は奇関数，$\\cos^2 x$ は偶関数', 5: '$x$ は奇関数，$\\cos 2x$ は偶関数' }[oi];
+      return mk({ key: `iph2|${ei}|${oi}|${d}|${first}`, math: I, label: ipLbl(I), ans: `$${val}$`,
+        steps: [{ t: 'txt', s: `$${oT}$ は奇関数（${why}）なので，$\\int_{-${UT[d]}}^{${UT[d]}}$ で $0$。$${eT}$ は偶関数なので $2\\int_{0}^{${UT[d]}}$ にする。` },
+          { t: 'eq', noEval: true, rows: [`${I} &= 2\\int_{0}^{${UT[d]}}${eT}\\,dx${ei === 1 || ei === 2 ? `=\\int_{0}^{${UT[d]}}(1${ei === 1 ? '+' : '-'}\\cos 2x)\\,dx` : ''}`, `&= ${pc}\\left[${pr}\\right]_{0}^{${UT[d]}}`, `&= ${val}`] }],
+        chk: () => ipChkS(x => of(x) + ef(x), -U, U, ev(U)) + Math.abs(simpson(ef, 0, U, 2000) * 2 - ev(U)) });
+    }
+    if (Math.random() < 0.5) {
+      // ∫_{−a}^{a} g/(1+B^x)（g は偶関数）=∫₀^a g
+      const G = [['\\cos x', x => Math.cos(x), '\\frac{\\pi}{2}', PI / 2, '\\sin x', '1', 1], ['\\cos x', x => Math.cos(x), '\\frac{\\pi}{3}', PI / 3, '\\sin x', '\\frac{\\sqrt{3}}{2}', Math.sqrt(3) / 2],
+        ['x^2', x => x * x, '1', 1, '\\frac{x^3}{3}', '\\frac{1}{3}', 1 / 3], ['x^2', x => x * x, '2', 2, '\\frac{x^3}{3}', '\\frac{8}{3}', 8 / 3],
+        ['x^4', x => x ** 4, '1', 1, '\\frac{x^5}{5}', '\\frac{1}{5}', 1 / 5], ['x^2+1', x => x * x + 1, '1', 1, '\\frac{x^3}{3}+x', '\\frac{4}{3}', 4 / 3]];
+      const gi = ri(0, G.length - 1), [gT, g, aT, a, pr, val, vv] = G[gi], B = pick(['e', 'e', 2, 3]), Bx = `${B}^x`, Bt = `${B}^t`;
+      const I = ipInt(`\\frac{${gT}}{1+${Bx}}`, `-${aT}`, aT), gt = gT.replace(/x/g, 't'), P = v => v.includes('+') ? `(${v})` : v;
+      return mk({ key: `iph3|A|${gi}|${B}`, math: I, label: ipLbl(I), ans: `$${val}$`,
+        steps: [{ t: 'txt', s: `求める積分を $I$ とする。$x=-t$ とおくと $dx=-dt$，$x$ が $-${aT}\\to ${aT}$ のとき $t$ は $${aT}\\to -${aT}$。$${gT}$ は偶関数なので` },
+          { t: 'eq', noEval: true, rows: [`I &= \\int_{-${aT}}^{${aT}}\\frac{${gt}}{1+${B}^{-t}}\\,dt=\\int_{-${aT}}^{${aT}}\\frac{${P(gt)}\\cdot ${Bt}}{${Bt}+1}\\,dt`] },
+          { t: 'txt', s: 'もとの式と足すと，分母と分子がそろう。' },
+          { t: 'eq', noEval: true, rows: [`2I &= \\int_{-${aT}}^{${aT}}\\frac{${P(gT)}(1+${Bx})}{1+${Bx}}\\,dx=\\int_{-${aT}}^{${aT}}${P(gT)}\\,dx=2\\int_{0}^{${aT}}${P(gT)}\\,dx`, `I &= \\left[${pr}\\right]_{0}^{${aT}}=${val}`] }],
+        chk: () => ipChkS(x => g(x) / (1 + (B === 'e' ? Math.E : B) ** x), -a, a, vv) });
+    }
+    // 奇関数（log・指数など）＋偶関数
+    const ODD = [['\\log\\frac{1-x}{1+x}', x => Math.log((1 - x) / (1 + x)), '$f(-x)=\\log\\frac{1+x}{1-x}=-\\log\\frac{1-x}{1+x}=-f(x)$'],
+      ['xe^{x^2}', x => x * Math.exp(x * x), '$x$ は奇関数，$e^{x^2}$ は偶関数'], ['e^x-e^{-x}', x => Math.exp(x) - Math.exp(-x), '$f(-x)=e^{-x}-e^{x}=-f(x)$'],
+      ['\\frac{x}{x^2+1}', x => x / (x * x + 1), '分子は奇関数，分母は偶関数'], ['\\frac{\\sin x}{2+\\cos x}', x => Math.sin(x) / (2 + Math.cos(x)), '分子は奇関数，分母は偶関数']];
+    // [偶関数, f, 端 a の TeX, a, 2∫₀^a の式, 値, 値の数]
+    const EVEN = [['x^2', x => x * x, '\\frac{1}{2}', 0.5, '2\\left[\\frac{x^3}{3}\\right]_{0}^{\\frac{1}{2}}', '\\frac{1}{12}', 1 / 12], ['x^2', x => x * x, '1', 1, '2\\left[\\frac{x^3}{3}\\right]_{0}^{1}', '\\frac{2}{3}', 2 / 3],
+      ['x^2', x => x * x, '2', 2, '2\\left[\\frac{x^3}{3}\\right]_{0}^{2}', '\\frac{16}{3}', 16 / 3], ['e^x+e^{-x}', x => Math.exp(x) + Math.exp(-x), '1', 1, '2\\left[e^x-e^{-x}\\right]_{0}^{1}', '2e-\\frac{2}{e}', 2 * Math.E - 2 / Math.E],
+      ['\\frac{1}{x^2+1}', x => 1 / (x * x + 1), '1', 1, '2\\int_{0}^{\\frac{\\pi}{4}}d\\theta\\quad(x=\\tan\\theta)', '\\frac{\\pi}{2}', PI / 2], ['\\frac{1}{x^2+1}', x => 1 / (x * x + 1), '\\sqrt{3}', Math.sqrt(3), '2\\int_{0}^{\\frac{\\pi}{3}}d\\theta\\quad(x=\\tan\\theta)', '\\frac{2\\pi}{3}', 2 * PI / 3]];
+    const oi = ri(0, ODD.length - 1), ei = oi === 0 ? 0 : ri(0, EVEN.length - 1), [oT, of, why] = ODD[oi], [eT, ef, aT, a, how, val, vv] = EVEN[ei];
+    const first = Math.random() < 0.5, fT = first ? `${oT}+${eT}` : `${eT}+${oT}`, I = ipInt(`\\left(${fT}\\right)`, `-${aT}`, aT);
+    return mk({ key: `iph3|B|${oi}|${ei}|${first}`, math: I, label: ipLbl(I), ans: `$${val}$`,
+      steps: [{ t: 'txt', s: `$${oT}$ は奇関数（${why}）なので，$\\int_{-${aT}}^{${aT}}$ で $0$。$${eT}$ は偶関数なので $2\\int_{0}^{${aT}}$ にする。` },
+        { t: 'eq', noEval: true, rows: [`${I} &= 2\\int_{0}^{${aT}}${eT}\\,dx`, `&= ${how}`, `&= ${val}`] }],
+      chk: () => ipChkS(x => of(x) + ef(x), -a, a, vv) });
+  },
+  // ---------- 絶対値のついた定積分（数III）（積分パターン_絶対値.js）----------
+  itZettai(lv){
+    const mk = o => this._s3({ unit: 'itZettai', lv, sec: T['ipi' + lv], wide: true, ...o });
+    const PI = Math.PI;
+    if (lv === 1) {
+      // ∫|sin x|・∫|cos x|（端は π/6 の倍数）。S(j)=∫₀^{jπ/6}|sin x|dx を [有理, √3 の係数] で
+      const C = [[1, 0], [0, 1 / 2], [1 / 2, 0], [0, 0], [-1 / 2, 0], [0, -1 / 2]];
+      const S = j => { const m = Math.floor(j / 6), r = j % 6; return [2 * m + 1 - C[r][0], -C[r][1]]; };
+      const sn = Math.random() < 0.5, sh = sn ? 0 : 3;
+      let j0, j1, ok = false;
+      for (let t = 0; t < 200 && !ok; t++) {
+        j0 = pick([0, 0, 0, 1, 2]); j1 = pick(sn ? [7, 8, 9, 10, 11, 12, 18] : [4, 5, 6, 8, 9, 10, 12]);
+        const cuts = []; for (let k = j0 + 1; k < j1; k++) if ((k + sh) % 6 === 0) cuts.push(k);
+        ok = cuts.length > 0;
+      }
+      const a = S(j1 + sh), b = S(j0 + sh), rat = new F(Math.round((a[0] - b[0]) * 2), 2), s3 = new F(Math.round((a[1] - b[1]) * 2), 2);
+      const val = ipSum([[rat, ''], [s3, '\\sqrt{3}']]), vv = rat.val() + s3.val() * Math.sqrt(3);
+      const pts = [j0]; for (let k = j0 + 1; k < j1; k++) if ((k + sh) % 6 === 0) pts.push(k); pts.push(j1);
+      const P = j => ipPi(new F(j, 6)), fn = sn ? '\\sin x' : '\\cos x';
+      const sg = k => (Math.floor((k + sh) / 6) % 2 === 0 ? 1 : -1);
+      const pieces = pts.slice(1).map((e, i) => { const s0 = pts[i], g = sg(s0); return `${i === 0 ? (g < 0 ? '-' : '') : g < 0 ? '-' : '+'}\\int_{${P(s0)}}^{${P(e)}}${fn}\\,dx`; }).join('');
+      const I = ipInt(`\\left|${fn}\\right|`, P(j0), P(j1));
+      return mk({ key: `ipi1|${sn}|${j0}|${j1}`, math: I, label: ipLbl(I), ans: `$${val}$`,
+        steps: [{ t: 'txt', s: `$${fn}=0$ となる $x=${pts.slice(1, -1).map(P).join(',\\ ')}$ で区間を分け，$${fn}<0$ の区間は $-${fn}$ にする。` },
+          { t: 'eq', noEval: true, rows: [`${I} &= ${pieces}`, `&= ${val}`] }],
+        chk: () => Math.abs(pts.slice(1).reduce((s, e, i) => s + simpson(x => Math.abs(sn ? Math.sin(x) : Math.cos(x)), pts[i] * PI / 6, e * PI / 6, 2000), 0) - vv) });
+    }
+    if (lv === 2) {
+      if (Math.random() < 0.5) {
+        // ∫₀^b |e^x−k|（k=e^L）= 2kL−2k+1+e^b−kb
+        const [k, b] = pick([[2, 1], [2, 2], [3, 2], ['e', 2], ['e', 3]]);
+        const items = k === 'e' ? [[1, `E:${b}`], [-b, 'E:1'], [1, '']] : [[1, `E:${b}`], [2 * k, `\\log ${k}`], [1 - 2 * k - k * b, '']];
+        const kv = k === 'e' ? Math.E : k, L = Math.log(kv), vv = 2 * kv * L - 2 * kv + 1 + Math.exp(b) - kv * b, val = ipSum(items);
+        const LT = k === 'e' ? '1' : `\\log ${k}`, eb = ipE(b), I = ipInt(`\\left|e^x-${k}\\right|`, '0', `${b}`);
+        return mk({ key: `ipi2|E|${k}|${b}`, math: I, label: ipLbl(I), ans: `$${val}$`,
+          steps: [{ t: 'txt', s: `$e^x=${k}$ となるのは $x=${LT}$。$0\\leqq x\\leqq ${LT}$ で $e^x-${k}\\leqq 0$，$${LT}\\leqq x\\leqq ${b}$ で $e^x-${k}\\geqq 0$` },
+            { t: 'eq', noEval: true, rows: [`${I} &= \\int_{0}^{${LT}}(${k}-e^x)\\,dx+\\int_{${LT}}^{${b}}(e^x-${k})\\,dx`, `&= \\left[${k}x-e^x\\right]_{0}^{${LT}}+\\left[e^x-${k}x\\right]_{${LT}}^{${b}}`, `&= ${val}`] }],
+          chk: () => Math.abs(simpson(x => Math.abs(Math.exp(x) - kv), 0, L, 2000) + simpson(x => Math.abs(Math.exp(x) - kv), L, b, 2000) - vv) });
+      }
+      // ∫_lo^hi |log x|：∫_lo^1 (−log x) + ∫_1^hi log x
+      const LO = { e: ['\\frac{1}{e}', 1 / Math.E, [[1, ''], [-2, 'E:-1']]], 2: ['\\frac{1}{2}', 0.5, [[new F(1, 2), ''], [new F(-1, 2), '\\log 2']]] };
+      const HI = { e: ['e', Math.E, [[1, '']]], e2: ['e^2', Math.exp(2), [[1, 'E:2'], [1, '']]], 2: ['2', 2, [[2, '\\log 2'], [-1, '']]] };
+      const lk = pick(['e', '2']), hk = pick(['e', 'e2', '2']), [loT, lo, A] = LO[lk], [hiT, hi, B] = HI[hk];
+      const m = {}; [...A, ...B].forEach(([c, t]) => { m[t] = (m[t] || new F(0)).add(F.of(c)); });
+      const ord = t => t.startsWith('E:') && +t.slice(2) > 0 ? 0 : t.startsWith('\\log') ? 1 : t === '' ? 2 : 3;
+      const val = ipSum(Object.keys(m).sort((x, y) => ord(x) - ord(y)).map(t => [m[t], t]));
+      const vv = (1 + lo * Math.log(lo) - lo) + (hi * Math.log(hi) - hi + 1), I = ipInt('\\left|\\log x\\right|', loT, hiT);
+      return mk({ key: `ipi2|L|${lk}|${hk}`, math: I, label: ipLbl(I), ans: `$${val}$`,
+        steps: [{ t: 'txt', s: `$\\log x=0$ となるのは $x=1$。$${loT}\\leqq x\\leqq 1$ で $\\log x\\leqq 0$。$\\int\\log x\\,dx=x\\log x-x+C$（部分積分）` },
+          { t: 'eq', noEval: true, rows: [`${I} &= -\\int_{${loT}}^{1}\\log x\\,dx+\\int_{1}^{${hiT}}\\log x\\,dx`, `&= -\\left[x\\log x-x\\right]_{${loT}}^{1}+\\left[x\\log x-x\\right]_{1}^{${hiT}}`, `&= ${val}`] }],
+        chk: () => Math.abs(simpson(x => Math.abs(Math.log(x)), lo, 1, 2000) + simpson(x => Math.abs(Math.log(x)), 1, hi, 2000) - vv) });
+    }
+    // [被積分関数, 下端, 上端, 0 になる所の説明, 分けた式, 原始関数の行, 値, 値の数, f, 区切り（数）]
+    const r2 = Math.SQRT2, r3 = Math.sqrt(3);
+    const L = [
+      ['\\sin x-\\cos x', '0', '\\frac{\\pi}{2}', '$\\sin x-\\cos x=\\sqrt{2}\\sin\\left(x-\\frac{\\pi}{4}\\right)$ は $x=\\frac{\\pi}{4}$ で $0$。その前は負，あとは正', '\\int_{0}^{\\frac{\\pi}{4}}(\\cos x-\\sin x)\\,dx+\\int_{\\frac{\\pi}{4}}^{\\frac{\\pi}{2}}(\\sin x-\\cos x)\\,dx', '\\left[\\sin x+\\cos x\\right]_{0}^{\\frac{\\pi}{4}}+\\left[-\\cos x-\\sin x\\right]_{\\frac{\\pi}{4}}^{\\frac{\\pi}{2}}', '2\\sqrt{2}-2', 2 * r2 - 2, x => Math.sin(x) - Math.cos(x), [0, PI / 4, PI / 2]],
+      ['\\sin x-\\cos x', '0', '\\pi', '$\\sin x-\\cos x=\\sqrt{2}\\sin\\left(x-\\frac{\\pi}{4}\\right)$ は $x=\\frac{\\pi}{4}$ で $0$。その前は負，あとは正', '\\int_{0}^{\\frac{\\pi}{4}}(\\cos x-\\sin x)\\,dx+\\int_{\\frac{\\pi}{4}}^{\\pi}(\\sin x-\\cos x)\\,dx', '\\left[\\sin x+\\cos x\\right]_{0}^{\\frac{\\pi}{4}}+\\left[-\\cos x-\\sin x\\right]_{\\frac{\\pi}{4}}^{\\pi}', '2\\sqrt{2}', 2 * r2, x => Math.sin(x) - Math.cos(x), [0, PI / 4, PI]],
+      ['\\sin x-\\cos x', '0', '2\\pi', '$\\sin x-\\cos x=\\sqrt{2}\\sin\\left(x-\\frac{\\pi}{4}\\right)$ は $x=\\frac{\\pi}{4},\\ \\frac{5}{4}\\pi$ で $0$。$\\frac{\\pi}{4}\\leqq x\\leqq\\frac{5}{4}\\pi$ で正', '\\int_{0}^{\\frac{\\pi}{4}}(\\cos x-\\sin x)\\,dx+\\int_{\\frac{\\pi}{4}}^{\\frac{5}{4}\\pi}(\\sin x-\\cos x)\\,dx+\\int_{\\frac{5}{4}\\pi}^{2\\pi}(\\cos x-\\sin x)\\,dx', '(\\sqrt{2}-1)+2\\sqrt{2}+(\\sqrt{2}+1)', '4\\sqrt{2}', 4 * r2, x => Math.sin(x) - Math.cos(x), [0, PI / 4, 5 * PI / 4, 2 * PI]],
+      ['\\sin x+\\cos x', '0', '\\pi', '$\\sin x+\\cos x=\\sqrt{2}\\sin\\left(x+\\frac{\\pi}{4}\\right)$ は $x=\\frac{3}{4}\\pi$ で $0$。その前は正，あとは負', '\\int_{0}^{\\frac{3}{4}\\pi}(\\sin x+\\cos x)\\,dx-\\int_{\\frac{3}{4}\\pi}^{\\pi}(\\sin x+\\cos x)\\,dx', '\\left[-\\cos x+\\sin x\\right]_{0}^{\\frac{3}{4}\\pi}-\\left[-\\cos x+\\sin x\\right]_{\\frac{3}{4}\\pi}^{\\pi}', '2\\sqrt{2}', 2 * r2, x => Math.sin(x) + Math.cos(x), [0, 3 * PI / 4, PI]],
+      ['\\sin x-\\sqrt{3}\\cos x', '0', '\\pi', '$\\sin x-\\sqrt{3}\\cos x=2\\sin\\left(x-\\frac{\\pi}{3}\\right)$ は $x=\\frac{\\pi}{3}$ で $0$。その前は負，あとは正', '-\\int_{0}^{\\frac{\\pi}{3}}2\\sin\\left(x-\\frac{\\pi}{3}\\right)dx+\\int_{\\frac{\\pi}{3}}^{\\pi}2\\sin\\left(x-\\frac{\\pi}{3}\\right)dx', '2\\left[\\cos\\left(x-\\frac{\\pi}{3}\\right)\\right]_{0}^{\\frac{\\pi}{3}}-2\\left[\\cos\\left(x-\\frac{\\pi}{3}\\right)\\right]_{\\frac{\\pi}{3}}^{\\pi}', '4', 4, x => Math.sin(x) - r3 * Math.cos(x), [0, PI / 3, PI]],
+      ['\\sqrt{3}\\sin x+\\cos x', '0', '\\pi', '$\\sqrt{3}\\sin x+\\cos x=2\\sin\\left(x+\\frac{\\pi}{6}\\right)$ は $x=\\frac{5}{6}\\pi$ で $0$。その前は正，あとは負', '\\int_{0}^{\\frac{5}{6}\\pi}2\\sin\\left(x+\\frac{\\pi}{6}\\right)dx-\\int_{\\frac{5}{6}\\pi}^{\\pi}2\\sin\\left(x+\\frac{\\pi}{6}\\right)dx', '-2\\left[\\cos\\left(x+\\frac{\\pi}{6}\\right)\\right]_{0}^{\\frac{5}{6}\\pi}+2\\left[\\cos\\left(x+\\frac{\\pi}{6}\\right)\\right]_{\\frac{5}{6}\\pi}^{\\pi}', '4', 4, x => r3 * Math.sin(x) + Math.cos(x), [0, 5 * PI / 6, PI]],
+      ['e^x-e^{-x}', '-1', '1', '$e^x-e^{-x}$ は $x=0$ で $0$。$x<0$ で負，$x>0$ で正。$\\left|e^x-e^{-x}\\right|$ は偶関数', '2\\int_{0}^{1}(e^x-e^{-x})\\,dx', '2\\left[e^x+e^{-x}\\right]_{0}^{1}', '2e+\\frac{2}{e}-4', 2 * Math.E + 2 / Math.E - 4, x => Math.exp(x) - Math.exp(-x), [-1, 0, 1]],
+      ['(x-1)e^x', '0', '2', '$e^x>0$ だから，符号は $x-1$ で決まる。$x=1$ で区間を分ける。$\\int(x-1)e^x\\,dx=(x-2)e^x+C$（部分積分）', '-\\int_{0}^{1}(x-1)e^x\\,dx+\\int_{1}^{2}(x-1)e^x\\,dx', '-\\left[(x-2)e^x\\right]_{0}^{1}+\\left[(x-2)e^x\\right]_{1}^{2}', '2e-2', 2 * Math.E - 2, x => (x - 1) * Math.exp(x), [0, 1, 2]],
+      ['x\\cos x', '0', '\\pi', '$0\\leqq x\\leqq\\pi$ で $x\\geqq 0$ だから，符号は $\\cos x$ で決まる。$x=\\frac{\\pi}{2}$ で区間を分ける。$\\int x\\cos x\\,dx=x\\sin x+\\cos x+C$（部分積分）', '\\int_{0}^{\\frac{\\pi}{2}}x\\cos x\\,dx-\\int_{\\frac{\\pi}{2}}^{\\pi}x\\cos x\\,dx', '\\left[x\\sin x+\\cos x\\right]_{0}^{\\frac{\\pi}{2}}-\\left[x\\sin x+\\cos x\\right]_{\\frac{\\pi}{2}}^{\\pi}', '\\pi', PI, x => x * Math.cos(x), [0, PI / 2, PI]],
+      ['x\\sin x', '0', '2\\pi', '$x\\geqq 0$ だから，符号は $\\sin x$ で決まる。$x=\\pi$ で区間を分ける。$\\int x\\sin x\\,dx=-x\\cos x+\\sin x+C$（部分積分）', '\\int_{0}^{\\pi}x\\sin x\\,dx-\\int_{\\pi}^{2\\pi}x\\sin x\\,dx', '\\left[-x\\cos x+\\sin x\\right]_{0}^{\\pi}-\\left[-x\\cos x+\\sin x\\right]_{\\pi}^{2\\pi}', '4\\pi', 4 * PI, x => x * Math.sin(x), [0, PI, 2 * PI]]];
+    const i = ri(0, L.length - 1), [fT, loT, hiT, why, split, prim, val, vv, f, cuts] = L[i], I = ipInt(`\\left|${fT}\\right|`, loT, hiT);
+    return mk({ key: `ipi3|${i}`, math: I, label: ipLbl(I), ans: `$${val}$`,
+      steps: [{ t: 'txt', s: why }, { t: 'eq', noEval: true, rows: [`${I} &= ${split}`, `&= ${prim}`, `&= ${val}`] }],
+      chk: () => Math.abs(cuts.slice(1).reduce((s, e, j) => s + simpson(x => Math.abs(f(x)), cuts[j], e, 4000), 0) - vv) });
+  },
+  // ---------- (x−α)ᵐ(β−x)ⁿ の定積分（積分パターン_ベータ.js）----------
+  itBeta(lv){
+    const mk = o => this._s3({ unit: 'itBeta', lv, sec: T['ipj' + lv], wide: true, ...o });
+    const L = v => sumTex([[1, 'x'], [-v, '']]), P = (v, k) => v === 0 ? (k === 1 ? 'x' : `x^${k}`) : k === 1 ? `(${L(v)})` : `(${L(v)})^${k}`;
+    const fact = n => n <= 1 ? 1 : n * fact(n - 1);
+    if (lv === 1) {
+      // (x−a)²(x−b)：−d⁴/12，(x−a)(x−b)²：d⁴/12
+      const a = ri(-2, 2), d = pick([1, 2, 3]), b = a + d, sq = Math.random() < 0.5;
+      const v = new F(sq ? -(d ** 4) : d ** 4, 12), fT = sq ? `${P(a, 2)}${P(b, 1)}` : `${P(a, 1)}${P(b, 2)}`, I = ipInt(fT, `${a}`, `${b}`);
+      const steps = sq
+        ? [{ t: 'txt', s: `$${L(b)}=${P(a, 1)}-${d}$ と書きかえ，$${L(a)}$ のかたまりで積分する。` },
+          { t: 'eq', noEval: true, rows: [`${I} &= \\int_{${a}}^{${b}}\\left\\{${P(a, 3)}-${d === 1 ? "" : d}${P(a, 2)}\\right\\}dx`, `&= \\left[\\frac{${P(a, 4)}}{4}-\\frac{${d === 1 ? '' : d}${P(a, 3)}}{3}\\right]_{${a}}^{${b}}=\\frac{${d ** 4}}{4}-\\frac{${d ** 4}}{3}`, `&= ${numTex(v)}`] }]
+        : [{ t: 'txt', s: `$${L(a)}=${P(b, 1)}+${d}$ と書きかえ，$${L(b)}$ のかたまりで積分する。` },
+          { t: 'eq', noEval: true, rows: [`${I} &= \\int_{${a}}^{${b}}\\left\\{${P(b, 3)}+${d === 1 ? "" : d}${P(b, 2)}\\right\\}dx`, `&= \\left[\\frac{${P(b, 4)}}{4}+\\frac{${d === 1 ? '' : d}${P(b, 3)}}{3}\\right]_{${a}}^{${b}}=-\\left(\\frac{${d ** 4}}{4}-\\frac{${d ** 4}}{3}\\right)`, `&= ${numTex(v)}`] }];
+      return mk({ key: `ipj1|${a}|${d}|${sq}`, math: I, label: ipLbl(I), ans: `$${numTex(v)}$`, steps,
+        chk: () => ipChkS(x => (sq ? (x - a) ** 2 * (x - b) : (x - a) * (x - b) ** 2), a, b, v.val()) });
+    }
+    if (lv === 2) {
+      // (x−a)^m(b−x)^n または (x−a)^m(x−b)^n
+      const [m, n] = pick([[1, 2], [2, 1], [2, 2], [2, 2], [1, 3], [3, 1], [2, 3], [3, 2], [1, 4], [3, 3]]), k = m + n + 1;
+      const a = ri(-2, 2), d = k >= 6 ? pick([1, 2]) : pick([1, 2, 3]), b = a + d, rev = Math.random() < 0.5;   // rev：(b−x)^n の形
+      const sg = rev ? 1 : (-1) ** n, c = new F(fact(m) * fact(n), fact(k)), v = c.mul(sg * d ** k);
+      const bx = rev ? (n === 1 ? `(${sumTex([[b, ''], [-1, 'x']])})` : `(${sumTex([[b, ''], [-1, 'x']])})^${n}`) : P(b, n);
+      const fT = `${P(a, m)}${bx}`, I = ipInt(fT, `${a}`, `${b}`);
+      const why = rev ? '' : `$${P(b, n)}=${n % 2 ? '-' : ''}(${sumTex([[b, ''], [-1, 'x']])})^${n}$ と見て，`;
+      return mk({ key: `ipj2|${m}|${n}|${a}|${d}|${rev}`, math: I, label: ipLbl(I), ans: `$${numTex(v)}$`,
+        steps: [{ t: 'txt', s: `${why}公式 $\\int_{\\alpha}^{\\beta}(x-\\alpha)^m(\\beta-x)^n\\,dx=\\frac{m!\\,n!}{(m+n+1)!}(\\beta-\\alpha)^{m+n+1}$ を使う（部分積分で $(\\beta-x)$ の次数を1つずつ下げると，端の項は $0$ になり $\\frac{n}{m+1}$ 倍ずつかかる）。ここでは $m=${m}$，$n=${n}$，$\\beta-\\alpha=${d}$` },
+          { t: 'eq', noEval: true, rows: [`${I} &= ${sg < 0 ? '-' : ''}\\frac{${m}!\\cdot ${n}!}{${k}!}\\cdot ${d}^{${k}}`.replace('\\cdot 1^{' + k + '}', '').replace(/(\d)!/g, '$1!'), `&= ${numTex(v)}`] }],
+        chk: () => ipChkS(x => (x - a) ** m * (rev ? b - x : x - b) ** n, a, b, v.val()) });
+    }
+    if (Math.random() < 0.5) {
+      // ∫_{c−√d}^{c+√d}(x²−2cx+c²−d)² = (2√d)⁵/30 = 16d²√d/15
+      const c = pick([0, 1, -1, 2]), d = pick([2, 3, 5]), q = c * c - d, poly = sumTex([[1, 'x^2'], [-2 * c, 'x'], [q, '']]);
+      const lo = ipSum([[c, ''], [-1, `\\sqrt{${d}}`]]), hi = ipSum([[c, ''], [1, `\\sqrt{${d}}`]]), I = ipInt(`(${poly})^2`, lo, hi);
+      const v = new F(16 * d * d, 15), val = ipSum([[v, `\\sqrt{${d}}`]]), vv = v.val() * Math.sqrt(d);
+      return mk({ key: `ipj3|Q|${c}|${d}`, math: I, label: ipLbl(I), ans: `$${val}$`,
+        steps: [{ t: 'txt', s: `$${poly}=0$ の解は $x=${lo},\\ ${hi}$。これを $\\alpha,\\ \\beta$ とおくと $${poly}=(x-\\alpha)(x-\\beta)$，$\\beta-\\alpha=2\\sqrt{${d}}$` },
+          { t: 'eq', noEval: true, rows: [`${I} &= \\int_{\\alpha}^{\\beta}(x-\\alpha)^2(x-\\beta)^2\\,dx=\\frac{1}{30}(\\beta-\\alpha)^5`, `&= \\frac{1}{30}(2\\sqrt{${d}})^5=\\frac{${32 * d * d}\\sqrt{${d}}}{30}`, `&= ${val}`] }],
+        chk: () => ipChkS(x => (x * x - 2 * c * x + q) ** 2, c - Math.sqrt(d), c + Math.sqrt(d), vv) });
+    }
+    // y=x³+px と点 (a, f(a)) での接線で囲まれた面積：差は (x−a)²(x+2a)，面積 (3|a|)⁴/12
+    const a = pick([1, -1, 2, -2]), p = pick([0, -1, 1, -3, 3]), fx = x => x ** 3 + p * x, fT = sumTex([[1, 'x^3'], [p, 'x']]), fa = fx(a);
+    const sl = 3 * a * a + p, tT = sumTex([[sl, 'x'], [-2 * a ** 3, '']]), lo = Math.min(a, -2 * a), hi = Math.max(a, -2 * a), v = new F(27 * a ** 4, 4);
+    const mathT = `y=${fT}`, lbl = `曲線 $y=${fT}$ 上の点 $(${a},\\ ${fa})$ における接線と，この曲線で囲まれた部分の面積 $S$ を求めよ。`;
+    const dT = `${P(a, 2)}(${sumTex([[1, 'x'], [2 * a, '']])})`;
+    return mk({ key: `ipj3|T|${a}|${p}`, math: mathT, label: lbl, ans: `$S=${numTex(v)}$`,
+      steps: [{ t: 'txt', s: `$y'=${sumTex([[3, 'x^2'], [p, '']])}$ より接線は $y=${tT}$。曲線の式から接線の式を引くと $${dT}$（$x=${a}$ で接するので $${P(a, 2)}$ を因数にもつ）。もう1つの交点は $x=${-2 * a}$` },
+        { t: 'txt', s: `$${lo}\\leqq x\\leqq ${hi}$ では${a > 0 ? '曲線が上' : '接線が上'}なので，$\\frac{1}{12}$ 公式を使う。` },
+        { t: 'eq', noEval: true, rows: [`S &= ${a > 0 ? '' : '-'}\\int_{${lo}}^{${hi}}${dT}\\,dx=\\frac{1}{12}\\{${hi}-(${lo})\\}^4`, `&= ${numTex(v)}`] }],
+      chk: () => ipChkS(x => Math.abs(fx(x) - (sl * x - 2 * a ** 3)), lo, hi, v.val()) });
   },
   chokkouToKyoku(lv){
     return this._kyokuConv(lv, false);
@@ -15393,16 +15969,19 @@ const overH = el => el.scrollHeight > el.clientHeight + 1;
 // ---------- 公式・手順（プリント冒頭の枠。設定でオン／オフ） ----------
 // 単元ごとに2〜3行。数式は $…$、表記ルール（下つき添字は a_{1} のように中かっこ、％は \\%）を守る
 const FORMULA = {
+  itBeta: ['$\\int_{\\alpha}^{\\beta}(x-\\alpha)^2(x-\\beta)\\,dx=-\\frac{1}{12}(\\beta-\\alpha)^4$。$x-\\beta=(x-\\alpha)-(\\beta-\\alpha)$ と書きかえて $(x-\\alpha)$ のかたまりで積分する', '$\\int_{\\alpha}^{\\beta}(x-\\alpha)^m(\\beta-x)^n\\,dx=\\frac{m!\\,n!}{(m+n+1)!}(\\beta-\\alpha)^{m+n+1}$（部分積分をくり返す）。$\\int_{\\alpha}^{\\beta}(x-\\alpha)^2(x-\\beta)^2\\,dx=\\frac{1}{30}(\\beta-\\alpha)^5$', '曲線と接線の差は $(x-a)^2(x-b)$ の形になる。面積は $\\frac{1}{12}(b-a)^4$'],
+  itZettai: ['中の式が $0$ になる $x$ で区間を分け，負の所は $-1$ 倍して絶対値を外す', '$e^x=k$ は $x=\\log k$，$\\log x=0$ は $x=1$。$\\int\\log x\\,dx=x\\log x-x+C$', '$a\\sin x+b\\cos x$ は合成して符号が変わる所を見つける。積の形は，0 になる所を因数ごとに調べる'],
+  itGuki: ['$f(-x)=f(x)$（偶関数）なら $\\int_{-a}^{a}f(x)\\,dx=2\\int_{0}^{a}f(x)\\,dx$，$f(-x)=-f(x)$（奇関数）なら $\\int_{-a}^{a}f(x)\\,dx=0$', '奇関数×偶関数＝奇関数，奇関数×奇関数＝偶関数。$\\sin x$・$x$ は奇関数，$\\cos x$・$x^2$ は偶関数', '$g$ が偶関数なら，$x=-t$ とおくと $\\int_{-a}^{a}\\frac{g(x)}{1+e^x}\\,dx=\\int_{-a}^{a}\\frac{e^xg(x)}{1+e^x}\\,dx$。足すと $\\int_{-a}^{a}g(x)\\,dx$ になる'],
   itGosei: ['$\\int f(ax+b)\\,dx=\\frac{1}{a}F(ax+b)+C$（$F$ は $f$ の原始関数）。$\\int a^{px+q}\\,dx=\\frac{a^{px+q}}{p\\log a}+C$', '$\\int\\sqrt{ax+b}\\,dx=\\frac{2}{3a}(ax+b)\\sqrt{ax+b}+C$，$\\int(ax+b)^n\\,dx=\\frac{(ax+b)^{n+1}}{a(n+1)}+C$（$n=-2$ もよい）。$\\int\\frac{dx}{\\cos^2kx}=\\frac{1}{k}\\tan kx+C$，$\\int\\frac{dx}{\\sin^2kx}=-\\frac{1}{k\\tan kx}+C$', '$\\int\\log(ax+b)\\,dx=\\frac{1}{a}(ax+b)\\log(ax+b)-x+C$'],
   itGg: ['$\\int f(g(x))g\'(x)\\,dx=F(g(x))+C$。$g\'(x)$ が定数倍ずれていたら係数を調整する', '$\\int e^{g(x)}g\'(x)\\,dx=e^{g(x)}+C$，$\\int g(x)^ng\'(x)\\,dx=\\frac{g(x)^{n+1}}{n+1}+C$', '$\\int\\sqrt{g(x)}g\'(x)\\,dx=\\frac{2}{3}g(x)\\sqrt{g(x)}+C$。$\\tan^3x=\\tan x(\\tan x)\'-\\tan x$，$\\int x^5e^{x^3}dx$ は $t=x^3$ のあと部分積分'],
-  itFf: ['$\\int\\frac{g\'(x)}{g(x)}\\,dx=\\log|g(x)|+C$', '$\\tan x=\\frac{\\sin x}{\\cos x}=-\\frac{(\\cos x)\'}{\\cos x}$', '$\\frac{1}{e^x+1}=1-\\frac{e^x}{e^x+1}$ と分けてから $\\frac{g\'}{g}$ の形にする'],
+  itFf: ['$\\int\\frac{g\'(x)}{g(x)}\\,dx=\\log|g(x)|+C$', '$\\tan x=\\frac{\\sin x}{\\cos x}=-\\frac{(\\cos x)\'}{\\cos x}$', '$\\frac{1}{e^x+1}=1-\\frac{e^x}{e^x+1}$ と分けてから $\\frac{g\'}{g}$ の形にする。$\\frac{x+1}{x^2+1}=\\frac{1}{2}\\cdot\\frac{2x}{x^2+1}+\\frac{1}{x^2+1}$ と分け，後ろは $x=\\tan\\theta$'],
   itEn: ['$y=\\sqrt{r^2-x^2}$ は半径 $r$ の円の上半分。$x=r\\sin\\theta$ とおくと $\\int\\sqrt{r^2-x^2}\\,dx=\\frac{r^2}{2}(\\theta+\\sin\\theta\\cos\\theta)$', '$\\sqrt{k+2cx-x^2}=\\sqrt{r^2-(x-c)^2}$ は中心 $(c,\\ 0)$ の円。$\\sqrt{a^2-k^2x^2}$ は $kx=a\\sin\\theta$ とおく（楕円：円の $\\frac{1}{k}$ 倍）', '$\\int\\frac{dx}{\\sqrt{x^2+A}}=\\log(x+\\sqrt{x^2+A})$，$\\int\\sqrt{x^2+A}\\,dx=\\frac{1}{2}\\left\\{x\\sqrt{x^2+A}+A\\log(x+\\sqrt{x^2+A})\\right\\}$'],
-  itChikan: ['$\\sqrt{a^2-k^2x^2}$ をふくむ：$kx=a\\sin\\theta$，$dx=\\frac{a}{k}\\cos\\theta\\,d\\theta$。区間も $\\theta$ に直す', '$k^2x^2+a^2$ をふくむ：$kx=a\\tan\\theta$，$dx=\\frac{a}{k\\cos^2\\theta}\\,d\\theta$，$\\tan^2\\theta+1=\\frac{1}{\\cos^2\\theta}$', '1次式のかたまりを $t$ とおく。$\\sqrt{x^2+A}$ は $t=x+\\sqrt{x^2+A}$ とおくと $\\frac{dx}{\\sqrt{x^2+A}}=\\frac{dt}{t}$'],
-  itBubun: ['$\\int_{a}^{b}f(x)g\'(x)\\,dx=\\left[f(x)g(x)\\right]_{a}^{b}-\\int_{a}^{b}f\'(x)g(x)\\,dx$。多項式を微分する側，$\\log x$ は微分する側', '$\\int P(x)e^{ax}\\,dx=e^{ax}\\left(\\frac{P}{a}-\\frac{P\'}{a^2}+\\frac{P\'\'}{a^3}-\\cdots\\right)+C$（部分積分をくり返した形）', '多項式の次数が下がるまで部分積分をくり返す。$(\\log x)^2$ は2回'],
-  itKufu: ['$\\sin\\alpha\\cos\\beta=\\frac{1}{2}\\{\\sin(\\alpha+\\beta)+\\sin(\\alpha-\\beta)\\}$ など積を和に直す', '$1+\\cos x=2\\cos^2\\frac{x}{2}$（$\\sqrt{\\ }$ を外すときは絶対値），$\\sin^2x=\\frac{1-\\cos 2x}{2}$，$\\sin^3x=(1-\\cos^2x)\\sin x$', '$\\frac{1}{(x+a)(x+b)}=\\frac{1}{b-a}\\left(\\frac{1}{x+a}-\\frac{1}{x+b}\\right)$'],
+  itChikan: ['$\\sqrt{a^2-k^2x^2}$ をふくむ：$kx=a\\sin\\theta$，$dx=\\frac{a}{k}\\cos\\theta\\,d\\theta$。区間も $\\theta$ に直す', '$k^2x^2+a^2$ をふくむ：$kx=a\\tan\\theta$，$dx=\\frac{a}{k\\cos^2\\theta}\\,d\\theta$，$\\tan^2\\theta+1=\\frac{1}{\\cos^2\\theta}$。$e^x$ だけの式は $t=e^x$，$dx=\\frac{dt}{t}$', '1次式のかたまりを $t$ とおく。$\\sqrt{x^2+A}$ は $t=x+\\sqrt{x^2+A}$ とおくと $\\frac{dx}{\\sqrt{x^2+A}}=\\frac{dt}{t}$。$\\sin^2x,\\ \\cos^2x$ だけの式は $\\cos^2x$ でわって $t=\\tan x$'],
+  itBubun: ['$\\int_{a}^{b}f(x)g\'(x)\\,dx=\\left[f(x)g(x)\\right]_{a}^{b}-\\int_{a}^{b}f\'(x)g(x)\\,dx$。多項式を微分する側，$\\log x$ は微分する側。$\\log_a x=\\frac{\\log x}{\\log a}$', '$\\int P(x)e^{ax}\\,dx=e^{ax}\\left(\\frac{P}{a}-\\frac{P\'}{a^2}+\\frac{P\'\'}{a^3}-\\cdots\\right)+C$（部分積分をくり返した形）', '多項式の次数が下がるまで部分積分をくり返す。$(\\log x)^2$ は2回。$\\log(x^2+1)$ などは $(x)\'\\log(\\cdots)$ と見る。$x^5\\sin x^3$ は $t=x^3$ のあと部分積分'],
+  itKufu: ['$\\sin\\alpha\\cos\\beta=\\frac{1}{2}\\{\\sin(\\alpha+\\beta)+\\sin(\\alpha-\\beta)\\}$ など積を和に直す。分子の次数が高ければ割り算。$\\tan^2 x=\\frac{1}{\\cos^2 x}-1$', '$1+\\cos x=2\\cos^2\\frac{x}{2}$（$\\sqrt{\\ }$ を外すときは絶対値），$\\sin^2x=\\frac{1-\\cos 2x}{2}$，$\\sin^3x=(1-\\cos^2x)\\sin x$', '$\\frac{1}{(x+a)(x+b)}=\\frac{1}{b-a}\\left(\\frac{1}{x+a}-\\frac{1}{x+b}\\right)$。$\\frac{1}{\\cos x}=\\frac{\\cos x}{1-\\sin^2 x}$（$t=\\sin x$）'],
   jkNjiDokansu: ['$f\'(x),\\ f\'\'(x),\\ f\'\'\'(x)$ を計算して $f^{(n)}(x)$ を推定し，数学的帰納法で示す', '$(P(x)e^x)\'=\\{P\'(x)+P(x)\\}e^x$ で多項式の部分だけを追う', '$(\\sin x)^{(n)}=\\sin\\left(x+\\frac{n}{2}\\pi\\right)$，$e^x(\\sin x+\\cos x)=\\sqrt{2}e^x\\sin\\left(x+\\frac{\\pi}{4}\\right)$'],
   jkSokudo: ['直線上：$v=\\frac{dx}{dt}$，$\\alpha=\\frac{dv}{dt}=\\frac{d^2x}{dt^2}$', '平面上：$\\vec{v}=\\left(\\frac{dx}{dt},\\ \\frac{dy}{dt}\\right)$，速さ $|\\vec{v}|=\\sqrt{\\left(\\frac{dx}{dt}\\right)^2+\\left(\\frac{dy}{dt}\\right)^2}$', '$|\\vec{v}|^2$ を半角の公式などで1つの三角関数にまとめる'],
-  jkBubunModoru: ['$I=\\int e^{ax}\\sin bx\\,dx$ に部分積分を2回して，$I$ についての方程式を解く', '$\\int e^{ax}\\sin bx\\,dx=\\frac{e^{ax}(a\\sin bx-b\\cos bx)}{a^2+b^2}+C$，$\\int e^{ax}\\cos bx\\,dx=\\frac{e^{ax}(a\\cos bx+b\\sin bx)}{a^2+b^2}+C$', '$|e^{-at}(\\cdots)|\\leqq(\\text{定数})\\cdot e^{-at}\\to 0$，$S_n$ は等比数列'],
+  jkBubunModoru: ['$I=\\int e^{ax}\\sin bx\\,dx$ に部分積分を2回して，$I$ についての方程式を解く。$\\int\\sin(\\log x)\\,dx$ は $1$ を積分する側（$x$）にする', '$\\int e^{ax}\\sin bx\\,dx=\\frac{e^{ax}(a\\sin bx-b\\cos bx)}{a^2+b^2}+C$，$\\int e^{ax}\\cos bx\\,dx=\\frac{e^{ax}(a\\cos bx+b\\sin bx)}{a^2+b^2}+C$，$\\int\\sin(\\log x)\\,dx=\\frac{x\\{\\sin(\\log x)-\\cos(\\log x)\\}}{2}+C$', '$|e^{-at}(\\cdots)|\\leqq(\\text{定数})\\cdot e^{-at}\\to 0$，$S_n$ は等比数列'],
   jkBaikai: ['$\\frac{dy}{dx}=\\frac{\\frac{dy}{dt}}{\\frac{dx}{dt}}$（$\\frac{dx}{dt}\\neq 0$）', '$t$ の値の表に $\\frac{dx}{dt},\\ x,\\ \\frac{dy}{dt},\\ y$ を並べ，点 $(x,\\ y)$ の動きを読む', '$\\frac{d^2y}{dx^2}=\\frac{\\frac{d}{dt}\\left(\\frac{dy}{dx}\\right)}{\\frac{dx}{dt}}$'],
   jkHeikin: ['$f(x)$ が $[a,\\ b]$ で連続，$(a,\\ b)$ で微分可能ならば $\\frac{f(b)-f(a)}{b-a}=f\'(c)$，$a<c<b$ をみたす $c$ がある', '$f\'(c)$ を $c$ の範囲ではさんで不等式にする', '$f(x)-f(g(x))=f\'(c)\\{x-g(x)\\}$（$c$ は $x$ と $g(x)$ の間），$x\\to 0$ で $c\\to 0$（はさみうち）'],
   jkSaidai: ['変数を1つ決め，条件から他の量をその変数で表して，とりうる値の範囲もおさえる', '球の半径 $R$ と円錐の高さ $h$：底面の半径 $r$ は $r^2=h(2R-h)$', '時間 $=\\frac{\\text{道のり}}{\\text{速さ}}$ の和を $x$ の関数にして，増減表で最小'],
@@ -16211,7 +16790,7 @@ const JUKEN = new Set(['jkSokudo', 'jkBubunModoru', 'jkHeikin', 'jkSaidai', 'jkR
 // 入試発展の印：入試基礎より一歩進んだ、入試の典型問題
 const HATTEN = new Set(['jkNjiDokansu', 'jkBaikai', 'kinouZen', 'kinouNi', 'sekiWa', 'gaussWa', 'kuukanKoshi']);
 // パターン練習の印（単元は数A の「整数のパターン練習」に並べる）
-const PAT = new Set(['itGosei', 'itGg', 'itFf', 'itEn', 'itChikan', 'itBubun', 'itKufu', 'ptSeki', 'ptShibori', 'ptNiji']);
+const PAT = new Set(['itBeta', 'itZettai', 'itGuki', 'itGosei', 'itGg', 'itFf', 'itEn', 'itChikan', 'itBubun', 'itKufu', 'ptSeki', 'ptShibori', 'ptNiji']);
 // 絞りこみの印：k 入試基礎、h 入試発展、p パターン練習。初めの印は上の3つの表。「タグを編集」で変えた分は ST.attrMap（単元 → 'kp' のような文字）
 const ATTRS = [['k', '入試基礎'], ['h', '入試発展'], ['p', 'パターン練習']];
 const attrDef = u => ATTRS.map(([a]) => (a === 'k' ? JUKEN : a === 'h' ? HATTEN : PAT).has(u) ? a : '').join('');
@@ -16808,7 +17387,7 @@ const BAD = [
   [/(?<!\\to\s*(?:-?\d+)?\s*)[+-]\s*0(?![0-9.]|\s*\\cdot|\^2\s*\\cdot)/, '「+0」の項'], [/=\s*\+/, '先頭の +'],
   [/(^|[^0-9.])1(?:i(?![a-z])|[ab](?![a-z])|\\alpha|\\beta|\\sin|\\cos|\\tan|\\theta|\\pi)/, '係数1が残っている'],
   // 積分の区間（\int_{0}^{1}、\right]_{0}^{1}）の上端・下端は指数ではないので除く
-  [/(?<!(?:\\int_\{(?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*\}|\\right\]_\{-?\d+\}))\^\{1\}/, '指数が 1'], [/(?<!(?:\\int_\{(?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*\}|\\right\]_\{-?\d+\}))\^\{0\}/, '指数が 0'], [/\^\{-?\\frac\{\d+\}\{1\}\}/, '指数の分母が 1'], [/\\sqrt\[[12]\]/, '平方根・1乗根に [n]'],
+  [/(?<!(?:\\int_\{(?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*\}|\\right\]_\{(?:[^{}]|\{[^{}]*\})*\}))\^\{1\}/, '指数が 1'], [/(?<!(?:\\int_\{(?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*\}|\\right\]_\{(?:[^{}]|\{[^{}]*\})*\}))\^\{0\}/, '指数が 0'], [/\^\{-?\\frac\{\d+\}\{1\}\}/, '指数の分母が 1'], [/\\sqrt\[[12]\]/, '平方根・1乗根に [n]'],
   // 分数のすぐ後ろに数を並べない（積は \cdot ではさむ）
   [/\\frac\{[^{}]*\}\{[^{}]*\}\s*\d/, '分数の後ろに数（\\cdot がない）'],
   [/(^|[^0-9.])1n(?![a-z])/, '係数1が残っている'], [/(^|[^0-9.}])1\\(vec|overrightarrow)/, '係数1が残っている'], [/(^|[^0-9.])0n(?![a-z])/, '係数0の項が残っている']
