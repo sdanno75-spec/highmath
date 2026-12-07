@@ -587,6 +587,14 @@ header{padding:22px 0 10px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items
               <div class="gnote">傍心の問題は、チェックを入れたときだけ出ます（「難しさに合わせる」では出ません）。</div>
             </div>
           </div>
+          <div id="bunsuOpt">
+            <div class="seg" data-set="bunsuMode"><button data-v="level">難しさに合わせる</button><button data-v="pick">パターンを選ぶ</button></div>
+            <div id="bunsuPatBox" style="margin-top:8px">
+              <div id="bunsuPatList" class="patList"></div>
+              <div class="seg" data-set="bunsuOrder" style="margin-top:8px"><button data-v="num">番号順</button><button data-v="shuffle">シャッフル</button></div>
+              <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px"><button class="btn" id="bunsuAll" type="button">すべて選ぶ</button></div>
+            </div>
+          </div>
           <div id="zenkaOpt">
             <div class="seg" data-set="zenkaMode"><button data-v="level">難しさに合わせる</button><button data-v="pick">パターンを選ぶ</button></div>
             <div id="zenkaPatBox" style="margin-top:8px">
@@ -837,6 +845,8 @@ header{padding:22px 0 10px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items
           <label class="chk"><input type="checkbox" name="unit" value="jkMenseki">面積（数III）</label>
           <label class="chk"><input type="checkbox" name="unit" value="jkTaiseki">回転体の体積</label>
           <label class="chk"><input type="checkbox" name="unit" value="jkBubunModoru">部分積分で同じ形にもどる</label>
+          <label class="chk"><input type="checkbox" name="unit" value="jkSekiMin">文字をふくむ定積分の最小</label>
+          <label class="chk"><input type="checkbox" name="unit" value="jkTaisho">置換と対称性</label>
         </div>
         <div class="units" data-subj="3">
           <span class="ugrp">数III　積分計算のパターン練習</span>
@@ -989,8 +999,11 @@ header{padding:22px 0 10px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items
 </div>
 
 <script>
-const VERSION = '5.120.0', UPDATED = '2026-11-21';
+const VERSION = '5.123.0', UPDATED = '2026-12-05';
 const CHANGES = [
+  ['5.123.0', '2026-12-05', '数B「分数の数列の和」の型を増やした：1つとばし（はじめの2項と終わりの2項が残る）・分母が奇数・3つの積（2つずつの積の差）・根号（有理化）・和の範囲が 1〜n でない（k=2 から・n−1 まで・n+1〜2n・2n まで）・分子に k がある。標準はこれらをまぜて出す。単元の設定で「パターンを選ぶ」もできる'],
+  ['5.122.0', '2026-11-22', '数III 入試の定番 S3「置換と対称性」jkTaisho を追加（x=a−t で足す形・∫₀^π x f(sin x)・log(1+tan x)・log(sin x)）'],
+  ['5.121.0', '2026-11-22', '数III 入試の定番 S4「文字をふくむ定積分の最小」jkSekiMin を追加（∫(f−a)²・∫|f−a|・∫(f−ax−b)²）'],
   ['5.120.0', '2026-11-21', '積分プリントの残り：②に log(sin²x)/tan x，⑤に 1/(x²√(x−1))（t=√(x−1) のあと t=tanθ）'],
   ['5.119.0', '2026-11-21', 'S14 部分積分で同じ形にもどる に ∫sin(log x)dx・∫₁^{e^π}sin(log x)dx 型を追加'],
   ['5.118.0', '2026-11-21', '積分パターン④円の一部型に 半径が無理数の円 √(R−x²)・x²√(r²−x²)・x√(2cx−x²) 型を追加'],
@@ -1330,6 +1343,8 @@ const UNITS = [
   ['jkZougen', '増減・極値・最大最小', '3'], ['jkGraph', '漸近線とグラフの概形', '3'], ['jkTeiseki', '部分積分・置換積分', '3'], ['jkSekiZenka', '積分漸化式', '3'],
   ['jkKyokugen', '関数の極限', '3'], ['jkSessen', '接線・法線', '3'], ['jkKyokuJoken', '極値をもつ条件', '3'], ['jkFutoushiki', '不等式の証明（微分）', '3'], ['jkKaiKosu', '方程式の実数解の個数', '3'],
   ['jkTeisekiKansu', '定積分で表された関数', '3'], ['jkKubun', '区分求積', '3'], ['jkWaFutou', '定積分と和の不等式', '3'], ['jkMenseki', '面積（数III）', '3'], ['jkTaiseki', '回転体の体積', '3'],
+  ['jkTaisho', '置換と対称性', '3'],
+  ['jkSekiMin', '文字をふくむ定積分の最小', '3'],
   ['itBeta', '(x−α)ᵐ(β−x)ⁿ の定積分', '3'],
   ['itZettai', '絶対値のついた定積分（数III）', '3'],
   ['itGuki', '偶関数・奇関数の定積分', '3'],
@@ -1349,6 +1364,12 @@ const STRICT = u => ['2', 'B', 'C', '3', 'P'].includes(UNIT_SUBJ[u]) || ['kaiKei
 // プリント全体の目安は、それぞれの合計を分に切り上げたもの
 const TIERS = ['理想', '標準', '初心者'];
 const TIME_TABLE = [
+  ['jts1', '置換と対称性（基本）', [180, 300, 480]],
+  ['jts2', '置換と対称性（標準）', [240, 360, 540]],
+  ['jts3', '置換と対称性（発展）', [300, 480, 720]],
+  ['jsm1', '文字をふくむ定積分の最小（基本）', [180, 300, 480]],
+  ['jsm2', '文字をふくむ定積分の最小（標準）', [240, 420, 600]],
+  ['jsm3', '文字をふくむ定積分の最小（発展）', [300, 480, 720]],
   ['ipj1', '(x−α)ᵐ(β−x)ⁿ の定積分（基本）', [60, 120, 180]],
   ['ipj2', '(x−α)ᵐ(β−x)ⁿ の定積分（標準）', [90, 150, 240]],
   ['ipj3', '(x−α)ᵐ(β−x)ⁿ の定積分（発展）', [150, 240, 360]],
@@ -1647,6 +1668,10 @@ const TIME_TABLE = [
   ['snAn2', '和 Sₙ から一般項（a₁ が別・2ⁿ の型）', [40, 90, 180]],
   ['bunsu1', '分数の数列の和（1/k(k+1) の型）', [40, 90, 180]],
   ['bunsu2', '分数の数列の和（(2k−1)(2k+1)・k(k+2) の型）', [60, 130, 260]],
+  ['bunsu3', '分数の数列の和（3つの積の型）', [70, 150, 300]],
+  ['bunsu4', '分数の数列の和（根号を有理化する型）', [50, 110, 220]],
+  ['bunsu5', '分数の数列の和（和の範囲が 1〜n でない型）', [60, 130, 260]],
+  ['bunsu6', '分数の数列の和（分子に k がある型）', [60, 130, 260]],
   ['sabun1', '（等差）×（等比）の和（r^{k−1}）', [60, 130, 260]],
   ['sabun2', '（等差）×（等比）の和（r^k）', [80, 170, 330]],
   ['zenka1', '漸化式（等差型・等比型・階差型）', [30, 70, 140]],
@@ -1807,8 +1832,10 @@ const totalMins = () => sumSec(PROBS).map(s => Math.ceil(s / 60));
 const timeText = () => totalMins().map((m, k) => `${TIERS[k]} ${m}分`).join('・');
 // 難しさの説明：選んだ単元の分だけを出す（基本｜標準）
 // 発展（lv 3）がある単元。ほかの単元は「発展」を選ぶと標準を出す
-const ADV_UNITS = new Set(['itBeta', 'itZettai', 'itGuki', 'itGosei', 'itGg', 'itFf', 'itEn', 'itChikan', 'itBubun', 'itKufu', 'jkNjiDokansu', 'jkSokudo', 'jkBubunModoru', 'jkBaikai', 'jkHeikin', 'jkSaidai', 'jkRenzoku', 'jkSessenOuyou', 'suuretsuKyokugen', 'mugenTouhi', 'jkZougen', 'jkGraph', 'jkTeiseki', 'jkSekiZenka', 'jkKyokugen', 'jkSessen', 'jkKyokuJoken', 'jkFutoushiki', 'jkKaiKosu', 'jkTeisekiKansu', 'jkKubun', 'jkWaFutou', 'jkMenseki', 'jkTaiseki', 'bunkatsu', 'kyokusenShiki', 'kahou', 'gousei', 'sankakuHouteishiki', 'taisuuHouteishiki', 'kyokuchi', 'teisekibun', 'kanshu', 'warizan', 'zenka', 'kyouyuuten', 'koshiten', 'taba', 'enSessen', 'teiten', 'senkei', 'tsuka', 'yosen', 'fax', 'kuukanZahyou', 'kyoumen', 'ptSeki', 'ptShibori', 'ptNiji', 'kaiHaichi', 'okikae', 'teisuBunri']);
+const ADV_UNITS = new Set(['jkTaisho', 'jkSekiMin', 'itBeta', 'itZettai', 'itGuki', 'itGosei', 'itGg', 'itFf', 'itEn', 'itChikan', 'itBubun', 'itKufu', 'jkNjiDokansu', 'jkSokudo', 'jkBubunModoru', 'jkBaikai', 'jkHeikin', 'jkSaidai', 'jkRenzoku', 'jkSessenOuyou', 'suuretsuKyokugen', 'mugenTouhi', 'jkZougen', 'jkGraph', 'jkTeiseki', 'jkSekiZenka', 'jkKyokugen', 'jkSessen', 'jkKyokuJoken', 'jkFutoushiki', 'jkKaiKosu', 'jkTeisekiKansu', 'jkKubun', 'jkWaFutou', 'jkMenseki', 'jkTaiseki', 'bunkatsu', 'kyokusenShiki', 'kahou', 'gousei', 'sankakuHouteishiki', 'taisuuHouteishiki', 'kyokuchi', 'teisekibun', 'kanshu', 'warizan', 'zenka', 'kyouyuuten', 'koshiten', 'taba', 'enSessen', 'teiten', 'senkei', 'tsuka', 'yosen', 'fax', 'kuukanZahyou', 'kyoumen', 'ptSeki', 'ptShibori', 'ptNiji', 'kaiHaichi', 'okikae', 'teisuBunri']);
 const UNIT_LEVEL = {
+  jkTaisho: ['$\\int_{0}^{\\frac{\\pi}{2}}\\frac{\\sin x}{\\sin x+\\cos x}\\,dx$ など，$x=a-t$ とおいて元の積分と足す形', '$\\int_{0}^{\\pi}x\\sin^2x\\,dx$（$x=\\pi-t$）・$\\int_{0}^{1}x(1-x)^6dx$（$1-x=t$）', '$\\int_{0}^{\\pi}\\frac{x\\sin x}{1+\\cos^2x}\\,dx$・$\\int_{0}^{\\frac{\\pi}{4}}\\log(1+\\tan x)\\,dx$・$\\int_{0}^{\\frac{\\pi}{2}}\\log(\\sin x)\\,dx$'],
+  jkSekiMin: ['$\\int_{0}^{1}(e^x-a)^2dx$・$\\int_{0}^{\\pi}(\\sin x-ax)^2dx$ のように $a$ の2次式になる形', '$\\int_{0}^{1}|e^x-a|\\,dx$ の最小（$a=f(t)$ とおいて $t$ で微分）', '$\\int_{0}^{\\pi}(\\sin x-ax-b)^2dx$ の最小（$a,\\ b$ の2変数）'],
   itBeta: ['$(x-\\alpha)^2(x-\\beta)$・$(x-\\alpha)(x-\\beta)^2$（$\\frac{1}{12}$ 公式）', '$(x-\\alpha)^m(\\beta-x)^n$（$\\frac{1}{30}$ 公式と一般形）', '$\\alpha,\\ \\beta$ が無理数の $(x^2+px+q)^2$，3次関数と接線で囲まれた面積'],
   itZettai: ['$\\left|\\sin x\\right|$・$\\left|\\cos x\\right|$', '$\\left|e^x-k\\right|$・$\\left|\\log x\\right|$', '$\\left|\\sin x-\\cos x\\right|$ など（合成してから）・$\\left|(x-1)e^x\\right|$・$\\left|x\\cos x\\right|$・$\\left|e^x-e^{-x}\\right|$'],
   itGuki: ['$\\int_{-a}^{a}$（多項式）：奇数次の項は消え，偶数次の項は2倍', '$x\\cos x$・$\\sin^3 x$ など（奇関数）と $\\cos^2 x$・$x\\sin x$ など（偶関数）の和', '$\\log\\frac{1-x}{1+x}$・$e^x-e^{-x}$ など（奇関数）と偶関数の和，$\\frac{g(x)}{1+e^x}$（$g$ は偶関数）'],
@@ -1921,7 +1948,7 @@ const UNIT_LEVEL = {
   sigma: ['Σ(2k+1)・Σk²', 'Σk(k+1)・上端が n−1'],
   kaisa: ['階差が等差数列', '階差が等比数列'],
   snAn: ['Sₙ=pn²+qn（a₁ も同じ式）', 'a₁ だけ別になる・Sₙ=c·2ⁿ+d'],
-  bunsuWa: ['1/k(k+1) の和', '1/(2k−1)(2k+1)・1/k(k+2) の和'],
+  bunsuWa: ['1/k(k+1) の和', '奇数の分母・1つとばし・3つの積・根号・範囲が 1〜n でない・分子に k'],
   sabunWa: ['1+2·2+3·2²+…+n·2ⁿ⁻¹', '(2k−1)·3ᵏ・k·2ᵏ の和'],
   zenka: ['等差型・等比型・階差型', 'aₙ₊₁=paₙ+q 型', '指数型（rⁿ でわる）・逆数型'],
   bunpu: ['表から E・V・σ', '試行や度数の表から確率分布を作って E・V・σ'],
@@ -2071,11 +2098,21 @@ const BAIKAI_FORM = {
   ellt: '楕円の $t$ の表示：$\\left(\\frac{x}{a}\\right)^2+\\left(\\frac{y}{b}\\right)^2$ を計算する。点 $(-a,\\ 0)$ を除く。',
   hypt: '双曲線の $t$ の表示：$(1+t^2)^2-4t^2=(1-t^2)^2$ を使う。点 $(-a,\\ 0)$ を除く。'
 };
+// 分数の数列の和のパターン：[キー, 名前, 紙の難しさ]。「難しさに合わせる」の標準は、難しさ 2 の型からまぜて出す
+const BUNSU_TYPES = [['k1', '1/k(k+1) の型', 1], ['odd', '分母が奇数', 2], ['tobi', '1つとばし（2項ずつ残る）', 2],
+  ['seki3', '3つの積', 2], ['root', '根号（有理化）', 2], ['hani', '和の範囲が 1〜n でない', 2], ['bunshi', '分子に k がある', 2]];
+const BUNSU_FORM = {
+  seki3: '$\frac{1}{k(k+1)(k+2)}=\frac{1}{2}\left\{\frac{1}{k(k+1)}-\frac{1}{(k+1)(k+2)}\right\}$（前の2つの積と後ろの2つの積の差）',
+  root: '$\frac{1}{\sqrt{k}+\sqrt{k+1}}=\sqrt{k+1}-\sqrt{k}$（分母を有理化する）',
+  hani: '和の範囲が $k=1$ から $n$ でないときは，はじめの項と終わりの項を範囲に合わせて書き出す。',
+  bunshi: '分子の次数が分母と同じなら割って $1+\frac{c}{k(k+1)}$ に。$\frac{2k+1}{k^2(k+1)^2}=\frac{1}{k^2}-\frac{1}{(k+1)^2}$'
+};
 // パターンを選べる単元。pats が null のときは、すべて選んだ状態（型を足しても初めから選ばれる）
 const PICK = {
   zenka: { types: ZENKA_TYPES, mode: 'zenkaMode', pats: 'zenkaPats', order: 'zenkaOrder', name: '漸化式', box: 'zpat', form: ZENKA_FORM },
   baikaiShoukyo: { types: BAIKAI_TYPES, mode: 'baikaiMode', pats: 'baikaiPats', order: 'baikaiOrder', name: '媒介変数の消去', box: 'bpat', form: BAIKAI_FORM },
-  goshin: { types: GOSHIN_TYPES, mode: 'goshinMode', pats: 'goshinPats', order: 'goshinOrder', name: '三角形の五心', box: 'gpat', form: GOSHIN_FORM }
+  goshin: { types: GOSHIN_TYPES, mode: 'goshinMode', pats: 'goshinPats', order: 'goshinOrder', name: '三角形の五心', box: 'gpat', form: GOSHIN_FORM },
+  bunsuWa: { types: BUNSU_TYPES, mode: 'bunsuMode', pats: 'bunsuPats', order: 'bunsuOrder', name: '分数の数列の和', box: 'fpat', form: BUNSU_FORM }
 };
 const pickOn = u => ST[PICK[u].mode] === 'pick' && ST.units.includes(u);
 const pickPats = u => { const c = PICK[u], on = ST[c.pats]; return c.types.map(t => t[0]).filter(k => !on || on.includes(k)); };
@@ -2446,6 +2483,12 @@ const ehHx = (a, k) => { const [p, q] = ehHyp[k].x; return { tex: ipSum([[ehF(p)
 // 積分計算のパターン練習：絶対値のついた定積分（数III の関数）（itZettai）。積分プリント第2回の2つ目。数II の「絶対値の定積分」（1次式・2次式）とは別
 // ---------- (x−α)ᵐ(β−x)ⁿ の定積分 の補助 ----------
 // 積分計算のパターン練習：(x−α)^m(β−x)^n の定積分（itBeta）。積分プリント第2回の3つ目。数II の「1/6公式」の先（1/12・1/30 と一般形）
+// ---------- 文字をふくむ定積分の最小 の補助 ----------
+// S4 文字をふくむ定積分の最小（jkSekiMin、受験基礎）。数III 入試の定番の第5弾の1つ目
+// 基本：∫(f−a)²・∫(f−ax)² は a の2次式　標準：∫|f−a| は a=f(t) とおき t で微分（区間の真ん中で最小）　発展：∫(f−ax−b)² の2変数
+// ---------- 置換と対称性 の補助 ----------
+// S3 置換と対称性（jkTaisho、入試発展）。数III 入試の定番の第5弾の2つ目
+// 基本：x=a−t とおいて元の積分と足す（sin/(sin+cos) など）　標準：∫₀^π x f(sin x)・∫₀¹ x^m(1−x)^n　発展：x sin x/(1+cos²x)・log(1+tan x)・log(sin x)
 const GEN = {
   // 【たすき掛け】(ax+b)(cx+d) を展開して問題にする
   tasuki(lv){
@@ -10146,49 +10189,198 @@ const SB_GEN = {
     };
   },
 
-  // 【分数の数列の和】c / {(ak+b)(ak+b+ga)} を部分分数に分けて、項が消し合う形。
-  // 基本：a=1, g=1（k(k+1) など）／標準：a=2,3（(2k-1)(2k+1) など）と g=2（k(k+2)：2項ずつ残る）
-  bunsuWa(lv){
-    const [a, b, g] = lv === 1 ? [1, ri(0, 3), 1] : pick([[2, -1, 1], [2, 1, 1], [3, -2, 1], [3, -1, 1], [1, 0, 2], [1, 1, 2]]);
-    const c = lv === 1 ? ri(1, 6) : ri(1, 4), K = new F(c, g * a), KT = K.one ? '' : numTex(K);
-    const lk = (v, w) => sumTex([[a, v], [w, '']]);   // a·v + w
-    const fac = w => a === 1 && w === 0 ? 'k' : `(${lk('k', w)})`;
-    const den = fac(b) + fac(b + g * a), term = `\\frac{${c}}{${den}}`, sig = `\\sum_{k=1}^{n}`;
-    const one = v => v === 1 ? '1' : `\\frac{1}{${v}}`, oneN = w => `\\frac{1}{${lk('n', w)}}`;
-    // 消し合う様子：最初の (g+1) 組と最後の g 組
+  // 【分数の数列の和】部分分数（や有理化）で差の形にして、項が消し合う形。want：パターンを選ぶときの型（BUNSU_TYPES）
+  // 基本：1/k(k+1) の型／標準：分母が奇数・1つとばし・3つの積・根号・和の範囲が 1〜n でない・分子に k がある
+  bunsuWa(lv, want){
+    const pat = want || (lv === 1 ? 'k1' : pick(BUNSU_TYPES.filter(t => t[2] === 2).map(t => t[0])));
+    const lk = (x, v, w) => sumTex([[x, v], [w, '']]);   // x·v + w
     const pair = (x, y) => `\\left(${x}-${y}\\right)`;
-    const first = Array.from({ length: g + 1 }, (_, i) => pair(one(a * (i + 1) + b), one(a * (i + 1) + b + g * a)));
-    const last = Array.from({ length: g }, (_, i) => { const s = (i - g + 1) * a; return pair(oneN(b + s), oneN(b + s + g * a)); });
+    const one = v => v === 1 ? '1' : `\\frac{1}{${v}}`;
     // 消し合う行は長いので2行に分ける（かっこは行をまたげるよう \Bigl\{ \Bigr\} にする）
-    const wrapK = (s1, s2) => [`&= ${KT ? `${KT}\\Bigl\\{` : ''}${s1}`, `&\\qquad +\\cdots+${s2}${KT ? '\\Bigr\\}' : ''}`];
-    // 残る項：先頭の g 個（+）と最後の g 個（−）
-    const keep = Array.from({ length: g }, (_, j) => one(a * (j + 1) + b)).join('+') + Array.from({ length: g }, (_, j) => `-${oneN(b + (j + 1) * a)}`).join('');
-    // 答え：K·(A·Q − R)/Q。Q = Π(an+b+ja)、A = Σ 1/(ja+b)、R = Σ_j Π_{i≠j}(an+b+ia)
-    const Ds = Array.from({ length: g }, (_, j) => [b + (j + 1) * a, a]);
-    const Q = Ds.reduce((t, d) => polyMul(t, d), [1]);
-    const R = Ds.reduce((t, _, j) => polyAdd(t, Ds.filter((__, i) => i !== j).reduce((u, d) => polyMul(u, d), [1])), [0]);
-    const A = Ds.reduce((t, d) => t.add(new F(1, d[0])), new F(0));
-    const num = Q.map((q, i) => K.mul(A.mul(q).sub(R[i] || 0)));
-    // 整数にして、分子と分母の共通な数で約分する
-    let L = num.reduce((l, f) => l * f.d / gcd(l, f.d), 1), P = num.map(f => f.mul(L).n);
-    const g0 = gcd(P.reduce((t, v) => gcd(t, v), 0), L); P = P.map(v => v / g0); L /= g0;
-    const denT = L === 1 && g === 1 ? lk('n', Ds[0][0]) : `${L === 1 ? '' : L}${Ds.map(d => `(${lk('n', d[0])})`).join('')}`;
-    const ansT = `\\frac{${sumFormTex(P)}}{${denT}}`;
-    // 係数が 1 なら 1/k − 1/(k+1) とかっこなしで書く
-    const pf = `\\frac{1}{${lk('k', b)}}-\\frac{1}{${lk('k', b + g * a)}}`;
-    const st = [{ t: 'eq', noEval: true, rows: [`${term} &= ${KT ? `${KT}\\left(${pf}\\right)` : pf}`] },
-      { t: 'txt', s: 'よって' },
-      { t: 'eq', noEval: true, rows: [`& ${sig}${term}`, ...wrapK(first.join('+'), last.join('+'))] },
-      { t: 'eq', rows: [`&= ${KT ? `${KT}\\left(${keep}\\right)` : keep}`, `&= ${ansT}`] }];
-    const fk = k => c / ((a * k + b) * (a * k + b + g * a));
-    return {
-      unit: 'bunsuWa', lv, key: `bw|${a}|${b}|${g}|${c}`, sec: T[lv === 1 ? 'bunsu1' : 'bunsu2'], wide: lv === 2,
-      label: `和 $\\displaystyle ${sig}${term}$ を求めよ。`, math: `\\displaystyle ${sig}${term}`, item: `$${sig}${term}$`, head: `$\\displaystyle ${sig}${term}$`,
-      ans: `$${ansT}$`, vars: { n: 7 }, steps: st,
-      // 実際に分数を足した値と比べる。部分分数の行も k=1〜5 で数値で確かめる
-      chk: () => seqChk(ansT, n => { let s = 0; for (let k = 1; k <= n; k++) s += fk(k); return s; })
-        + [1, 2, 3, 4, 5].reduce((e, k) => e + Math.abs(fk(k) - K.val() * (1 / (a * k + b) - 1 / (a * k + b + g * a))), 0)
+    const wrapK = (KT, s1, s2) => [`&= ${KT ? `${KT}\\Bigl\\{` : ''}${s1}`, `&\\qquad +\\cdots+${s2}${KT ? '\\Bigr\\}' : ''}`];
+    const brace = (KT, s) => KT ? `${KT}\\left(${s}\\right)` : s;
+    const brace2 = (KT, s) => KT ? `${KT}\\left\\{${s}\\right\\}` : s;
+    // n の式の和を1つの分数にする。base：多項式（F，低い次数から）、terms：[係数 F, [[q, p], …]]（係数 /∏(pn+q)）
+    const ratTex = (base, terms) => {
+      const fk = ([q, p]) => `${q},${p}`, facs = [];
+      terms.forEach(([, fs]) => fs.forEach(f => { if (!facs.some(g => fk(g) === fk(f))) facs.push(f); }));
+      facs.sort((x, y) => x[1] - y[1] || x[0] - y[0]);
+      const mulF = (P, Q) => { const r = Array(P.length + Q.length - 1).fill(0).map(() => new F(0)); P.forEach((x, i) => Q.forEach((y, j) => { r[i + j] = r[i + j].add(F.of(x).mul(y)); })); return r; };
+      const prod = fs => fs.reduce((t, f) => mulF(t, f), [new F(1)]);
+      const addF = (P, Q) => Array.from({ length: Math.max(P.length, Q.length) }, (_, i) => F.of(P[i] || 0).add(Q[i] || 0));
+      let num = mulF(base, prod(facs));
+      terms.forEach(([c, fs]) => { num = addF(num, mulF([c], prod(facs.filter(f => !fs.some(g => fk(g) === fk(f)))))); });
+      while (num.length > 1 && num[num.length - 1].zero) num.pop();
+      let L = num.reduce((l, f) => l * f.d / gcd(l, f.d), 1), P = num.map(f => f.mul(L).n);
+      const g0 = gcd(P.reduce((t, v) => gcd(t, v), 0), L); P = P.map(v => v / g0); L /= g0;
+      const fT = ([q, p]) => p === 1 && q === 0 ? 'n' : `(${lk(p, 'n', q)})`;
+      const denT = L === 1 && facs.length === 1 ? (facs[0][1] === 1 && facs[0][0] === 0 ? 'n' : lk(facs[0][1], 'n', facs[0][0])) : `${L === 1 ? '' : L}${facs.map(fT).join('')}`;
+      // 分子が (n−1) だけのときは、かっこをつけない
+      const numT = sumFormTex(P).replace(/^\(([^()]*)\)$/, '$1');
+      return `\\frac{${numT}}{${denT}}`;
     };
+    const sumTo = (f, lo, hi) => { let s = 0; for (let k = lo; k <= hi; k++) s += f(k); return s; };
+    const mk = (key, sig, term, ansT, st, chk, sec, opt = {}) => ({
+      unit: 'bunsuWa', lv, pat, key: `bw|${pat}|${key}`, sec, wide: lv === 2,
+      label: `和 $\\displaystyle ${sig}${term}$ を求めよ。${opt.note || ''}`, math: `\\displaystyle ${sig}${term}`, item: `$${sig}${term}$`, head: `$\\displaystyle ${sig}${term}$`,
+      ans: `$${ansT}$`, vars: { n: 7 }, steps: st, chk
+    });
+
+    // ---- 1/k(k+1)・分母が奇数・1つとばし：c / {(ak+b)(ak+b+ga)}（今までの型）----
+    if (pat === 'k1' || pat === 'odd' || pat === 'tobi') {
+      const [a, b, g] = pat === 'k1' ? [1, ri(0, 3), 1] : pat === 'odd' ? pick([[2, -1, 1], [2, 1, 1], [3, -2, 1], [3, -1, 1]]) : pick([[1, 0, 2], [1, 1, 2], [2, -1, 2]]);
+      const c = pat === 'k1' ? ri(1, 6) : ri(1, 4), K = new F(c, g * a), KT = K.one ? '' : numTex(K);
+      const fac = w => a === 1 && w === 0 ? 'k' : `(${lk(a, 'k', w)})`;
+      const den = fac(b) + fac(b + g * a), term = `\\frac{${c}}{${den}}`, sig = `\\sum_{k=1}^{n}`;
+      const oneN = w => `\\frac{1}{${lk(a, 'n', w)}}`;
+      // 消し合う様子：最初の (g+1) 組と最後の g 組
+      const first = Array.from({ length: g + 1 }, (_, i) => pair(one(a * (i + 1) + b), one(a * (i + 1) + b + g * a)));
+      const last = Array.from({ length: g }, (_, i) => { const s = (i - g + 1) * a; return pair(oneN(b + s), oneN(b + s + g * a)); });
+      // 残る項：先頭の g 個（+）と最後の g 個（−）
+      const keep = Array.from({ length: g }, (_, j) => one(a * (j + 1) + b)).join('+') + Array.from({ length: g }, (_, j) => `-${oneN(b + (j + 1) * a)}`).join('');
+      const ansT = ratTex([new F(0)], [...Array.from({ length: g }, (_, j) => [K.mul(new F(1, a * (j + 1) + b)), []]), ...Array.from({ length: g }, (_, j) => [K.neg(), [[b + (j + 1) * a, a]]])]);
+      // 係数が 1 なら 1/k − 1/(k+1) とかっこなしで書く
+      const pf = `\\frac{1}{${lk(a, 'k', b)}}-\\frac{1}{${lk(a, 'k', b + g * a)}}`;
+      const st = [{ t: 'eq', noEval: true, rows: [`${term} &= ${brace(KT, pf)}`] },
+        { t: 'txt', s: g === 1 ? 'よって' : `よって（$${g}$ つ先の項と消し合うので，はじめの $${g}$ 項と終わりの $${g}$ 項が残る）` },
+        { t: 'eq', noEval: true, rows: [`& ${sig}${term}`, ...wrapK(KT, first.join('+'), last.join('+'))] },
+        { t: 'eq', rows: [`&= ${brace(KT, keep)}`, `&= ${ansT}`] }];
+      const fk = k => c / ((a * k + b) * (a * k + b + g * a));
+      return mk(`${a}|${b}|${g}|${c}`, sig, term, ansT, st,
+        // 実際に分数を足した値と比べる。部分分数の行も k=1〜5 で数値で確かめる
+        () => seqChk(ansT, n => sumTo(fk, 1, n)) + [1, 2, 3, 4, 5].reduce((e, k) => e + Math.abs(fk(k) - K.val() * (1 / (a * k + b) - 1 / (a * k + b + g * a))), 0),
+        T[pat === 'k1' ? 'bunsu1' : 'bunsu2']);
+    }
+
+    // ---- 3つの積：c / {(ak+b)(ak+b+a)(ak+b+2a)} = c/(2a)·{1/((ak+b)(ak+b+a)) − 1/((ak+b+a)(ak+b+2a))} ----
+    if (pat === 'seki3') {
+      const [a, b] = pick([[1, 0], [1, 0], [1, 1], [2, -1]]), c = a === 1 ? pick([1, 1, 2, 3]) : pick([1, 4]);
+      const K = new F(c, 2 * a), KT = K.one ? '' : numTex(K), sig = `\\sum_{k=1}^{n}`;
+      const fac = (v, w) => a === 1 && w === 0 ? v : `(${lk(a, v, w)})`;
+      const den = fac('k', b) + fac('k', b + a) + fac('k', b + 2 * a), term = `\\frac{${c}}{${den}}`;
+      const dk = w => `\\frac{1}{${fac('k', w)}${fac('k', w + a)}}`, dn = w => `\\frac{1}{${fac('n', w)}${fac('n', w + a)}}`;
+      const v = k => a * k + b, dc = k => `\\frac{1}{${v(k)}\\cdot ${v(k) + a}}`;
+      const first = [1, 2].map(k => pair(dc(k), dc(k + 1)));
+      const last = [pair(dn(b), dn(b + a))];
+      const c0 = new F(1, v(1) * (v(1) + a));
+      const keep = `${numTex(c0)}-${dn(a + b)}`;
+      const ansT = ratTex([new F(0)], [[K.mul(c0), []], [K.neg(), [[a + b, a], [2 * a + b, a]]]]);
+      // (2k−1)(2k+1)(2k+3) のときは式が長いので，左辺だけで1行にして右辺を次の行から書く
+      const lead = (lhs, r1, ...rs) => [...(a === 1 ? [`${lhs} &= ${r1}`] : [`& ${lhs}`, `&= ${r1}`]), ...rs.map(r => `&= ${r}`)];
+      const st = [{ t: 'txt', s: '分母の3つの数のうち，前の2つの積と後ろの2つの積の差を考えると' },
+        { t: 'eq', noEval: true, rows: lead(`${dk(b)}-${dk(b + a)}`, `\\frac{(${lk(a, 'k', b + 2 * a)})-${fac('k', b)}}{${den}}`, `\\frac{${2 * a}}{${den}}`) },
+        { t: 'txt', s: 'これより' },
+        { t: 'eq', noEval: true, rows: lead(term, brace2(KT, `${dk(b)}-${dk(b + a)}`)) },
+        { t: 'txt', s: 'よって（はじめの項と終わりの項が残る）' },
+        { t: 'eq', noEval: true, rows: [`& ${sig}${term}`, ...wrapK(KT, first.join('+'), last.join(''))] },
+        { t: 'eq', rows: [`&= ${brace2(KT, keep)}`, `&= ${ansT}`] }];
+      const fk = k => c / (v(k) * (v(k) + a) * (v(k) + 2 * a));
+      return mk(`${a}|${b}|${c}`, sig, term, ansT, st,
+        () => seqChk(ansT, n => sumTo(fk, 1, n)) + [1, 2, 3, 4, 5].reduce((e, k) => e + Math.abs(fk(k) - K.val() * (1 / (v(k) * (v(k) + a)) - 1 / ((v(k) + a) * (v(k) + 2 * a)))), 0),
+        T.bunsu3);
+    }
+
+    // ---- 根号：1/{√(ak+b) + √(ak+b+ga)} を有理化すると {√(ak+b+ga) − √(ak+b)}/(ga) ----
+    if (pat === 'root') {
+      const [a, b, g] = pick([[1, 0, 1], [1, 1, 1], [1, 0, 2], [2, -1, 1]]), K = new F(1, g * a), KT = K.one ? '' : numTex(K);
+      const A = k => a * k + b;
+      // √m を簡単にする（√4=2，√8=2√2）
+      const sq = m => { let o = 1, r = m; for (let i = 2; i * i <= r; i++) while (r % (i * i) === 0) { r /= i * i; o *= i; } return r === 1 ? `${o}` : `${o === 1 ? '' : o}\\sqrt{${r}}`; };
+      const rk = w => `\\sqrt{${lk(a, 'k', w)}}`, rn = w => `\\sqrt{${lk(a, 'n', w)}}`;
+      const lo = rk(b), hi = rk(b + g * a), swap = ri(0, 1) === 1;
+      const sumT = swap ? `${hi}+${lo}` : `${lo}+${hi}`, term = `\\frac{1}{${sumT}}`, sig = `\\sum_{k=1}^{n}`;
+      const dif = `${hi}-${lo}`;
+      const first = Array.from({ length: g + 1 }, (_, i) => pair(sq(A(i + 1 + g)), sq(A(i + 1))));
+      const last = Array.from({ length: g }, (_, i) => { const s = (i - g + 1) * a; return pair(rn(b + s + g * a), rn(b + s)); });
+      // 残る項：終わりの g 個（+）と，はじめの g 個（−）。はじめの g 個は数なので整数の部分を最後にまとめる
+      const top = Array.from({ length: g }, (_, j) => rn(b + (g - j) * a)).join('+');
+      const cs = Array.from({ length: g }, (_, j) => A(j + 1)), ints = cs.filter(m => Number.isInteger(Math.sqrt(m))), rads = cs.filter(m => !Number.isInteger(Math.sqrt(m)));
+      const iSum = ints.reduce((t, m) => t + Math.sqrt(m), 0);
+      const tail = rads.map(m => `-${sq(m)}`).join('') + (iSum ? `-${iSum}` : '');
+      const keepRaw = top + Array.from({ length: g }, (_, j) => `-${sq(A(g - j))}`).join('');
+      const core = top + tail, ansT = KT ? `\\frac{${core}}{${g * a}}` : core;
+      const st = [{ t: 'txt', s: '分母を有理化すると' },
+        // 分母は (√B+√A)(√B−√A)=B−A をすぐ書く（積のまま書くと長くて縮む）
+        { t: 'eq', noEval: true, rows: [`${term} &= \\frac{${dif}}{(${lk(a, 'k', b + g * a)})-${a === 1 && b === 0 ? 'k' : `(${lk(a, 'k', b)})`}}`, `&= ${KT ? `\\frac{${dif}}{${g * a}}` : dif}`] },
+        { t: 'txt', s: g === 1 ? 'よって' : `よって（$${g}$ つ先の項と消し合うので，はじめの $${g}$ 項と終わりの $${g}$ 項が残る）` },
+        { t: 'eq', noEval: true, rows: [`& ${sig}${term}`, ...wrapK(KT, first.join('+'), last.join('+'))] },
+        { t: 'eq', rows: [...(keepRaw === core ? [] : [`&= ${brace(KT, keepRaw)}`]), `&= ${ansT}`] }];
+      const fk = k => 1 / (Math.sqrt(A(k)) + Math.sqrt(A(k) + g * a));
+      return mk(`${a}|${b}|${g}|${swap ? 1 : 0}`, sig, term, ansT, st,
+        () => seqChk(ansT, n => sumTo(fk, 1, n)) + [1, 2, 3, 4, 5].reduce((e, k) => e + Math.abs(fk(k) - K.val() * (Math.sqrt(A(k) + g * a) - Math.sqrt(A(k)))), 0),
+        T.bunsu4);
+    }
+
+    // ---- 和の範囲が 1〜n でない：Σ_{k=lo}^{hi} c / {(k+b)(k+b+g)}。lo・hi は [定数, n の係数] ----
+    if (pat === 'hani') {
+      const kind = pick(['sq1', 'from2', 'to1', 'mid', 'to2n']);
+      const [b, g, lo, hi, c] = {
+        sq1: [-1, 2, [2, 0], [0, 1], ri(1, 3)],          // Σ_{k=2}^{n} c/(k²−1)
+        from2: [0, pick([1, 2]), [pick([2, 3]), 0], [0, 1], ri(1, 3)],   // Σ_{k=2}^{n}，Σ_{k=3}^{n}
+        to1: [ri(0, 1), 1, [1, 0], [-1, 1], ri(1, 3)],    // Σ_{k=1}^{n-1}
+        mid: [0, 1, [1, 1], [0, 2], ri(1, 2)],            // Σ_{k=n+1}^{2n}
+        to2n: [0, 1, [1, 0], [0, 2], ri(1, 3)]            // Σ_{k=1}^{2n}
+      }[kind];
+      const K = new F(c, g), KT = K.one ? '' : numTex(K);
+      const linT = ([q, p]) => p === 0 ? `${q}` : sumTex([[p, 'n'], [q, '']]);
+      const sig = `\\sum_{k=${linT(lo)}}^{${linT(hi)}}`;
+      const fac = w => w === 0 ? 'k' : `(${lk(1, 'k', w)})`;
+      const term = kind === 'sq1' ? `\\frac{${c}}{k^2-1}` : `\\frac{${c}}{${fac(b)}${fac(b + g)}}`;
+      // k = lin + s のときの 1/(k+w)
+      const at = ([q, p], s, w) => p === 0 ? one(q + s + w) : `\\frac{1}{${linT([q + s + w, p])}}`;
+      const first = Array.from({ length: g + 1 }, (_, i) => pair(at(lo, i, b), at(lo, i, b + g)));
+      const last = Array.from({ length: g }, (_, i) => pair(at(hi, i - g + 1, b), at(hi, i - g + 1, b + g)));
+      const keep = Array.from({ length: g }, (_, j) => at(lo, j, b)).join('+') + Array.from({ length: g }, (_, j) => `-${at(hi, j + 1, b)}`).join('');
+      const terms = [...Array.from({ length: g }, (_, j) => lo[1] === 0 ? [K.mul(new F(1, lo[0] + j + b)), []] : [K, [[lo[0] + j + b, lo[1]]]]),
+        ...Array.from({ length: g }, (_, j) => [K.neg(), [[hi[0] + j + 1 + b, hi[1]]]])];
+      const ansT = ratTex([new F(0)], terms);
+      const pf = `\\frac{1}{${lk(1, 'k', b)}}-\\frac{1}{${lk(1, 'k', b + g)}}`;
+      const st = [...(kind === 'sq1' ? [{ t: 'txt', s: '$k^2-1=(k-1)(k+1)$ より' }] : []),
+        { t: 'eq', noEval: true, rows: [`${term} &= ${kind === 'sq1' ? `\\frac{${c}}{(k-1)(k+1)}=` : ''}${brace(KT, pf)}`] },
+        { t: 'txt', s: `よって（$k=${linT(lo)}$ から $k=${linT(hi)}$ までの項を書き並べる）` },
+        { t: 'eq', noEval: true, rows: [`& ${sig}${term}`, ...wrapK(KT, first.join('+'), last.join('+'))] },
+        { t: 'eq', rows: [`&= ${brace(KT, keep)}`, `&= ${ansT}`] }];
+      // n の範囲：和の範囲に項が1つ以上ある n から確かめる
+      const nMin = [1, 2, 3, 4].find(n => hi[0] + hi[1] * n >= lo[0] + lo[1] * n);
+      const note = nMin > 1 ? `ただし，$n\\geqq ${nMin}$ とする。` : '';
+      const fk = k => c / ((k + b) * (k + b + g));
+      return mk(`${kind}|${b}|${g}|${lo}|${c}`, sig, term, ansT, st,
+        () => seqChk(ansT, n => sumTo(fk, lo[0] + lo[1] * n, hi[0] + hi[1] * n), nMin) + [2, 3, 4, 5, 6].reduce((e, k) => e + Math.abs(fk(k) - K.val() * (1 / (k + b) - 1 / (k + b + g))), 0),
+        T.bunsu5, { note });
+    }
+
+    // ---- 分子に k がある ----
+    const sig = `\\sum_{k=1}^{n}`;
+    if (ri(0, 1) === 0) {
+      // {(k+b)(k+b+1) + c} / {(k+b)(k+b+1)} = 1 + c(1/(k+b) − 1/(k+b+1))：分子を分母で割ってから分ける
+      const b = ri(0, 1), c = ri(1, 4), fac = w => w === 0 ? 'k' : `(${lk(1, 'k', w)})`;
+      const den = fac(b) + fac(b + 1), numT = sumTex([[1, 'k^2'], [2 * b + 1, 'k'], [b * (b + 1) + c, '']]);
+      const term = `\\frac{${numT}}{${den}}`, cT = c === 1 ? '' : `${c}`;
+      const ansT = ratTex([new F(0), new F(1)], [[new F(c, b + 1), []], [new F(-c), [[b + 1, 1]]]]);
+      const st = [{ t: 'txt', s: `分子は $${den}+${c}$ と書けるので` },
+        { t: 'eq', noEval: true, rows: [`${term} &= 1+\\frac{${c}}{${den}}`, `&= 1+${brace(cT, `\\frac{1}{${lk(1, 'k', b)}}-\\frac{1}{${lk(1, 'k', b + 1)}}`)}`] },
+        { t: 'txt', s: '1 の和は $n$。残りは消し合って，はじめの項と終わりの項が残る。' },
+        { t: 'eq', noEval: true, rows: [`& ${sig}${term}`, `&= n+${cT ? `${cT}\\Bigl\\{` : ''}${pair(one(b + 1), one(b + 2))}+${pair(one(b + 2), one(b + 3))}`, `&\\qquad +\\cdots+${pair(`\\frac{1}{${lk(1, 'n', b)}}`, `\\frac{1}{${lk(1, 'n', b + 1)}}`)}${cT ? '\\Bigr\\}' : ''}`] },
+        { t: 'eq', rows: [`&= n+${brace(cT, `${one(b + 1)}-\\frac{1}{${lk(1, 'n', b + 1)}}`)}`, `&= ${ansT}`] }];
+      const fk = k => ((k + b) * (k + b + 1) + c) / ((k + b) * (k + b + 1));
+      return mk(`d|${b}|${c}`, sig, term, ansT, st,
+        () => seqChk(ansT, n => sumTo(fk, 1, n)) + [1, 2, 3, 4, 5].reduce((e, k) => e + Math.abs(fk(k) - 1 - c * (1 / (k + b) - 1 / (k + b + 1))), 0),
+        T.bunsu6);
+    }
+    // (2k+2b+1) / {(k+b)²(k+b+1)²} = 1/(k+b)² − 1/(k+b+1)²：分子が (k+b+1)² − (k+b)² になっている
+    const b = ri(0, 1), sqk = w => w === 0 ? 'k^2' : `(${lk(1, 'k', w)})^2`;
+    const term = `\\frac{${lk(2, 'k', 2 * b + 1)}}{${sqk(b)}${sqk(b + 1)}}`;
+    const sqc = m => `\\frac{1}{${m}^2}`, oneC = m => m === 1 ? '1' : sqc(m), sqn = w => `\\frac{1}{(${lk(1, 'n', w)})^2}`;
+    const ansT = `\\frac{n(${lk(1, 'n', 2 * b + 2)})}{${b === 0 ? '' : (b + 1) ** 2}(${lk(1, 'n', b + 1)})^2}`;
+    const st = [{ t: 'txt', s: `分子は $${sqk(b + 1)}-${sqk(b)}=${lk(2, 'k', 2 * b + 1)}$ と書けるので` },
+      { t: 'eq', noEval: true, rows: [`${term} &= \\frac{${sqk(b + 1)}-${sqk(b)}}{${sqk(b)}${sqk(b + 1)}}`, `&= \\frac{1}{${sqk(b)}}-\\frac{1}{${sqk(b + 1)}}`] },
+      { t: 'txt', s: 'よって（はじめの項と終わりの項が残る）' },
+      { t: 'eq', noEval: true, rows: [`& ${sig}${term}`, `&= ${pair(oneC(b + 1), sqc(b + 2))}+${pair(sqc(b + 2), sqc(b + 3))}`, `&\\qquad +\\cdots+${pair(b === 0 ? '\\frac{1}{n^2}' : sqn(b), sqn(b + 1))}`] },
+      { t: 'eq', rows: [`&= ${oneC(b + 1)}-${sqn(b + 1)}`, `&= ${ansT}`] }];
+    const fk = k => (2 * k + 2 * b + 1) / ((k + b) ** 2 * (k + b + 1) ** 2);
+    return mk(`s|${b}`, sig, term, ansT, st,
+      () => seqChk(ansT, n => sumTo(fk, 1, n)) + [1, 2, 3, 4, 5].reduce((e, k) => e + Math.abs(fk(k) - (1 / (k + b) ** 2 - 1 / (k + b + 1) ** 2)), 0),
+      T.bunsu6);
   },
 
   // 【（等差）×（等比）の和】S = Σ(pk+q)·r^{k-1+e} を S − rS で求める。基本：r^{k-1}（e=0）／標準：r^k（e=1）
@@ -15447,6 +15639,211 @@ Object.assign(SC_GEN, {
         { t: 'eq', noEval: true, rows: [`S &= ${a > 0 ? '' : '-'}\\int_{${lo}}^{${hi}}${dT}\\,dx=\\frac{1}{12}\\{${hi}-(${lo})\\}^4`, `&= ${numTex(v)}`] }],
       chk: () => ipChkS(x => Math.abs(fx(x) - (sl * x - 2 * a ** 3)), lo, hi, v.val()) });
   },
+  // ---------- 文字をふくむ定積分の最小（S4_最小.js）----------
+  jkSekiMin(lv){
+    const mk = o => this._s3({ unit: 'jkSekiMin', lv, sec: T['jsm' + lv], wide: true, ...o });
+    const P = Math.PI, E = Math.E, L2 = Math.log(2), sq = Math.sqrt;
+    const SI = (rt, h, a, b, n) => rt ? simpson(u => h(u * u) * 2 * u, sq(a), sq(b), n) : simpson(h, a, b, n);   // rt：√x をふくむ
+    const B = { '0|1': ['0', '1', 0, 1], '0|pi': ['0', '\\pi', 0, P], '0|hpi': ['0', '\\frac{\\pi}{2}', 0, P / 2], '1|e': ['1', 'e', 1, E] };
+    if (lv === 1) {
+      // [記号, f, g（'' か 'x'）, 区間, f, 積分の値の説明, I(a), 平方完成, a, 最小値, a の数値, 最小値の数値]
+      const R = pick([
+        ['E1', 'e^x', '', '0|1', x => Math.exp(x), '$\\int_{0}^{1}e^x\\,dx=e-1$，$\\int_{0}^{1}e^{2x}\\,dx=\\frac{e^2-1}{2}$，$\\int_{0}^{1}dx=1$', 'a^2-2(e-1)a+\\frac{e^2-1}{2}', '\\{a-(e-1)\\}^2-(e-1)^2+\\frac{e^2-1}{2}', 'e-1', '\\frac{(e-1)(3-e)}{2}', E - 1, (E - 1) * (3 - E) / 2],
+        ['E2', 'e^{2x}', '', '0|1', x => Math.exp(2 * x), '$\\int_{0}^{1}e^{2x}\\,dx=\\frac{e^2-1}{2}$，$\\int_{0}^{1}e^{4x}\\,dx=\\frac{e^4-1}{4}$，$\\int_{0}^{1}dx=1$', 'a^2-(e^2-1)a+\\frac{e^4-1}{4}', '\\left(a-\\frac{e^2-1}{2}\\right)^2-\\frac{(e^2-1)^2}{4}+\\frac{e^4-1}{4}', '\\frac{e^2-1}{2}', '\\frac{e^2-1}{2}', (E * E - 1) / 2, (E * E - 1) / 2],
+        ['R', '\\sqrt{x}', '', '0|1', x => sq(x), '$\\int_{0}^{1}\\sqrt{x}\\,dx=\\frac{2}{3}$，$\\int_{0}^{1}(\\sqrt{x})^2dx=\\int_{0}^{1}x\\,dx=\\frac{1}{2}$，$\\int_{0}^{1}dx=1$', 'a^2-\\frac{4}{3}a+\\frac{1}{2}', '\\left(a-\\frac{2}{3}\\right)^2-\\frac{4}{9}+\\frac{1}{2}', '\\frac{2}{3}', '\\frac{1}{18}', 2 / 3, 1 / 18],
+        ['H', '\\frac{1}{x+1}', '', '0|1', x => 1 / (x + 1), '$\\int_{0}^{1}\\frac{dx}{x+1}=\\log 2$，$\\int_{0}^{1}\\frac{dx}{(x+1)^2}=\\left[-\\frac{1}{x+1}\\right]_{0}^{1}=\\frac{1}{2}$，$\\int_{0}^{1}dx=1$', 'a^2-2a\\log 2+\\frac{1}{2}', '(a-\\log 2)^2-(\\log 2)^2+\\frac{1}{2}', '\\log 2', '\\frac{1}{2}-(\\log 2)^2', L2, 0.5 - L2 * L2],
+        ['S', '\\sin x', '', '0|pi', x => Math.sin(x), '$\\int_{0}^{\\pi}\\sin x\\,dx=2$，$\\int_{0}^{\\pi}\\sin^2x\\,dx=\\int_{0}^{\\pi}\\frac{1-\\cos 2x}{2}\\,dx=\\frac{\\pi}{2}$，$\\int_{0}^{\\pi}dx=\\pi$', '\\pi a^2-4a+\\frac{\\pi}{2}', '\\pi\\left(a-\\frac{2}{\\pi}\\right)^2-\\frac{4}{\\pi}+\\frac{\\pi}{2}', '\\frac{2}{\\pi}', '\\frac{\\pi}{2}-\\frac{4}{\\pi}', 2 / P, P / 2 - 4 / P],
+        ['C', '\\cos x', '', '0|hpi', x => Math.cos(x), '$\\int_{0}^{\\frac{\\pi}{2}}\\cos x\\,dx=1$，$\\int_{0}^{\\frac{\\pi}{2}}\\cos^2x\\,dx=\\int_{0}^{\\frac{\\pi}{2}}\\frac{1+\\cos 2x}{2}\\,dx=\\frac{\\pi}{4}$，$\\int_{0}^{\\frac{\\pi}{2}}dx=\\frac{\\pi}{2}$', '\\frac{\\pi}{2}a^2-2a+\\frac{\\pi}{4}', '\\frac{\\pi}{2}\\left(a-\\frac{2}{\\pi}\\right)^2-\\frac{2}{\\pi}+\\frac{\\pi}{4}', '\\frac{2}{\\pi}', '\\frac{\\pi}{4}-\\frac{2}{\\pi}', 2 / P, P / 4 - 2 / P],
+        ['L', '\\log x', '', '1|e', x => Math.log(x), '$\\int_{1}^{e}\\log x\\,dx=\\left[x\\log x-x\\right]_{1}^{e}=1$，$\\int_{1}^{e}(\\log x)^2dx=\\left[x(\\log x)^2-2x\\log x+2x\\right]_{1}^{e}=e-2$，$\\int_{1}^{e}dx=e-1$', '(e-1)a^2-2a+e-2', '(e-1)\\left(a-\\frac{1}{e-1}\\right)^2-\\frac{1}{e-1}+e-2', '\\frac{1}{e-1}', '\\frac{e^2-3e+1}{e-1}', 1 / (E - 1), (E * E - 3 * E + 1) / (E - 1)],
+        ['EX', 'e^x', 'x', '0|1', x => Math.exp(x), '$\\int_{0}^{1}xe^x\\,dx=\\left[(x-1)e^x\\right]_{0}^{1}=1$，$\\int_{0}^{1}x^2dx=\\frac{1}{3}$，$\\int_{0}^{1}e^{2x}\\,dx=\\frac{e^2-1}{2}$', '\\frac{1}{3}a^2-2a+\\frac{e^2-1}{2}', '\\frac{1}{3}(a-3)^2-3+\\frac{e^2-1}{2}', '3', '\\frac{e^2-7}{2}', 3, (E * E - 7) / 2],
+        ['SX', '\\sin x', 'x', '0|pi', x => Math.sin(x), '$\\int_{0}^{\\pi}x\\sin x\\,dx=\\left[-x\\cos x+\\sin x\\right]_{0}^{\\pi}=\\pi$，$\\int_{0}^{\\pi}x^2dx=\\frac{\\pi^3}{3}$，$\\int_{0}^{\\pi}\\sin^2x\\,dx=\\frac{\\pi}{2}$', '\\frac{\\pi^3}{3}a^2-2\\pi a+\\frac{\\pi}{2}', '\\frac{\\pi^3}{3}\\left(a-\\frac{3}{\\pi^2}\\right)^2-\\frac{3}{\\pi}+\\frac{\\pi}{2}', '\\frac{3}{\\pi^2}', '\\frac{\\pi}{2}-\\frac{3}{\\pi}', 3 / P / P, P / 2 - 3 / P],
+        ['RX', '\\sqrt{x}', 'x', '0|1', x => sq(x), '$\\int_{0}^{1}x\\sqrt{x}\\,dx=\\left[\\frac{2}{5}x^{\\frac{5}{2}}\\right]_{0}^{1}=\\frac{2}{5}$，$\\int_{0}^{1}x^2dx=\\frac{1}{3}$，$\\int_{0}^{1}(\\sqrt{x})^2dx=\\frac{1}{2}$', '\\frac{1}{3}a^2-\\frac{4}{5}a+\\frac{1}{2}', '\\frac{1}{3}\\left(a-\\frac{6}{5}\\right)^2-\\frac{12}{25}+\\frac{1}{2}', '\\frac{6}{5}', '\\frac{1}{50}', 6 / 5, 1 / 50]]);
+      const [id, fT, g, bk, f, how, It, sqT, aT, mT, av, mv] = R, [lo, hi, LO, HI] = B[bk];
+      const ig = `\\int_{${lo}}^{${hi}}(${fT}-a${g})^2\\,dx`, gv = x => g ? x : 1;
+      const ex = g ? `\\int_{${lo}}^{${hi}}(${fT})^2dx-2a\\int_{${lo}}^{${hi}}x${fT}\\,dx+a^2\\int_{${lo}}^{${hi}}x^2dx` : `\\int_{${lo}}^{${hi}}(${fT})^2dx-2a\\int_{${lo}}^{${hi}}${fT}\\,dx+a^2\\int_{${lo}}^{${hi}}dx`;
+      return mk({ key: `jsm1|${id}`, math: `I(a)=${ig}`, label: `$a$ を実数の定数とする。$I(a)=${ig}$ を最小にする $a$ の値と，そのときの最小値を求めよ。`,
+        ans: `$a=${aT}$ のとき最小値 $${mT}$`,
+        steps: [{ t: 'txt', s: `展開すると $I(a)=${ex}$ で，$a$ の2次式になる。${how}` },
+          { t: 'eq', noEval: true, rows: [`I(a) &= ${It}`, `&= ${sqT}`] },
+          { t: 'txt', s: `よって $a=${aT}$ のとき最小値 $${mT}$` }],
+        chk: () => { const rt = fT === '\\sqrt{x}'; return Math.abs(SI(rt, x => (f(x) - av * gv(x)) ** 2, LO, HI, 4000) - mv) + Math.abs(SI(rt, x => gv(x) * f(x), LO, HI, 4000) / SI(rt, x => gv(x) ** 2, LO, HI, 4000) - av); } });
+    }
+    if (lv === 2) {
+      // [記号, f(x), f(t), f'(t), 2t−p−q, 区間, 真ん中, f(p), f(q), 差の式, a, 最小値, f, a の数値, 最小値の数値]
+      const R = pick([
+        ['E01', 'e^x', 'e^t', 'e^t', '2t-1', ['0', '1', 0, 1], '\\frac{1}{2}', '1', 'e', '(e-\\sqrt{e})-(\\sqrt{e}-1)', '\\sqrt{e}', '(\\sqrt{e}-1)^2', x => Math.exp(x), sq(E), (sq(E) - 1) ** 2],
+        ['E02', 'e^x', 'e^t', 'e^t', '2t-2', ['0', '2', 0, 2], '1', '1', 'e^2', '(e^2-e)-(e-1)', 'e', '(e-1)^2', x => Math.exp(x), E, (E - 1) ** 2],
+        ['Em', 'e^x', 'e^t', 'e^t', '2t', ['-1', '1', -1, 1], '0', '\\frac{1}{e}', 'e', '(e-1)-\\left(1-\\frac{1}{e}\\right)', '1', '\\frac{(e-1)^2}{e}', x => Math.exp(x), 1, (E - 1) ** 2 / E],
+        ['E2', 'e^{2x}', 'e^{2t}', '2e^{2t}', '2t-1', ['0', '1', 0, 1], '\\frac{1}{2}', '1', 'e^2', '\\frac{e^2-e}{2}-\\frac{e-1}{2}', 'e', '\\frac{(e-1)^2}{2}', x => Math.exp(2 * x), E, (E - 1) ** 2 / 2],
+        ['S', '\\sin x', '\\sin t', '\\cos t', '2t-\\frac{\\pi}{2}', ['0', '\\frac{\\pi}{2}', 0, P / 2], '\\frac{\\pi}{4}', '0', '1', '\\frac{\\sqrt{2}}{2}-\\left(1-\\frac{\\sqrt{2}}{2}\\right)', '\\frac{\\sqrt{2}}{2}', '\\sqrt{2}-1', x => Math.sin(x), sq(2) / 2, sq(2) - 1],
+        ['R', '\\sqrt{x}', '\\sqrt{t}', '\\frac{1}{2\\sqrt{t}}', '2t-1', ['0', '1', 0, 1], '\\frac{1}{2}', '0', '1', '\\left(\\frac{2}{3}-\\frac{\\sqrt{2}}{6}\\right)-\\frac{\\sqrt{2}}{6}', '\\frac{\\sqrt{2}}{2}', '\\frac{2-\\sqrt{2}}{3}', x => sq(x), sq(2) / 2, (2 - sq(2)) / 3],
+        ['X2', 'x^2', 't^2', '2t', '2t-2', ['0', '2', 0, 2], '1', '0', '4', '\\left(\\frac{8}{3}-\\frac{1}{3}\\right)-\\frac{1}{3}', '1', '2', x => x * x, 1, 2],
+        ['Lg', '\\log x', '\\log t', '\\frac{1}{t}', '2t-4', ['1', '3', 1, 3], '2', '0', '\\log 3', '(3\\log 3-2\\log 2-1)-(2\\log 2-1)', '\\log 2', '3\\log 3-4\\log 2', x => Math.log(x), L2, 3 * Math.log(3) - 4 * L2]]);
+      const [id, fT, ft, fp, d, [lo, hi, LO, HI], mid, f0, f1, part, aT, mT, f, av, mv] = R;
+      const pd = d === '2t' ? '\\cdot 2t' : `(${d})`, ig = `\\int_{${lo}}^{${hi}}|${fT}-a|\\,dx`, In = (a, b) => `\\int_{${a}}^{${b}}${fT}\\,dx`;
+      return mk({ key: `jsm2|${id}`, math: `F(a)=${ig}`, label: `$a$ を実数の定数とする。$F(a)=${ig}$ を最小にする $a$ の値と，そのときの最小値を求めよ。`,
+        ans: `$a=${aT}$ のとき最小値 $${mT}$`,
+        steps: [{ t: 'txt', s: `$${lo}\\leqq x\\leqq ${hi}$ で $${fT}$ は増加し，$${f0}\\leqq ${fT}\\leqq ${f1}$。$a\\leqq ${f0}$ のとき $F(a)=\\int_{${lo}}^{${hi}}(${fT}-a)\\,dx$ は $a$ について減少，$a\\geqq ${f1}$ のとき $F(a)=\\int_{${lo}}^{${hi}}(a-${fT})\\,dx$ は増加するので，最小は $${f0}<a<${f1}$ で考えればよい。` },
+          { t: 'txt', s: `このとき $a=${ft}$（$${lo}<t<${hi}$）となる $t$ がただ1つある。$x=t$ を境に $${fT}-a$ の符号が変わるので` },
+          { t: 'eq', noEval: true, rows: [`F(a) &= \\int_{${lo}}^{t}(a-${fT})\\,dx+\\int_{t}^{${hi}}(${fT}-a)\\,dx`, `&= a${pd}-${In(lo, 't')}+${In('t', hi)}`] },
+          { t: 'txt', s: `$a=${ft}$ を入れて $t$ で微分する。$\\frac{d}{dt}\\int_{${lo}}^{t}${fT}\\,dx=${ft}$ だから，積分の部分の微分 $-2${ft}$ は，$a${pd}$ の微分にある $2${ft}$ と打ち消しあう。` },
+          { t: 'eq', noEval: true, rows: [`\\frac{dF}{dt} &= ${fp}${pd}`] },
+          { t: 'txt', s: `$${fp}>0$ だから，$t=${mid}$ の前後で $\\frac{dF}{dt}$ は負から正に変わり，$t=${mid}$ すなわち $a=${aT}$ のとき最小。` },
+          { t: 'eq', noEval: true, rows: [`F &= ${In(mid, hi)}-${In(lo, mid)}=${part}`, `&= ${mT}`] }],
+        chk: () => { const Fa = a => SI(fT === '\\sqrt{x}', x => Math.abs(f(x) - a), LO, HI, 6000); return Math.abs(Fa(av) - mv) + Math.max(0, mv - Fa(av - 0.05) + 1e-6) + Math.max(0, mv - Fa(av + 0.05) + 1e-6); } });
+    }
+    // 発展：∫(f−ax−b)²。[記号, f, 区間, f, 積分の値, I, b（a の式）, b で最小にした I, a, b, 最小値, a・b・最小値の数値, b で最小にした I（数値）]
+    const R = pick([
+      ['S', '\\sin x', '0|pi', x => Math.sin(x), '$\\int_{0}^{\\pi}\\sin^2x\\,dx=\\frac{\\pi}{2}$，$\\int_{0}^{\\pi}x\\sin x\\,dx=\\pi$，$\\int_{0}^{\\pi}\\sin x\\,dx=2$', '\\pi b^2+(\\pi^2a-4)b+\\frac{\\pi^3}{3}a^2-2\\pi a+\\frac{\\pi}{2}', '\\frac{4-\\pi^2a}{2\\pi}', '\\frac{\\pi^3}{12}a^2+\\frac{\\pi}{2}-\\frac{4}{\\pi}', '0', '\\frac{2}{\\pi}', '\\frac{\\pi}{2}-\\frac{4}{\\pi}', [0, 2 / P, P / 2 - 4 / P], a => P ** 3 / 12 * a * a + P / 2 - 4 / P],
+      ['C', '\\cos x', '0|pi', x => Math.cos(x), '$\\int_{0}^{\\pi}\\cos^2x\\,dx=\\frac{\\pi}{2}$，$\\int_{0}^{\\pi}x\\cos x\\,dx=\\left[x\\sin x+\\cos x\\right]_{0}^{\\pi}=-2$，$\\int_{0}^{\\pi}\\cos x\\,dx=0$', '\\pi b^2+\\pi^2ab+\\frac{\\pi^3}{3}a^2+4a+\\frac{\\pi}{2}', '-\\frac{\\pi}{2}a', '\\frac{\\pi^3}{12}a^2+4a+\\frac{\\pi}{2}', '-\\frac{24}{\\pi^3}', '\\frac{12}{\\pi^2}', '\\frac{\\pi}{2}-\\frac{48}{\\pi^3}', [-24 / P ** 3, 12 / P / P, P / 2 - 48 / P ** 3], a => P ** 3 / 12 * a * a + 4 * a + P / 2],
+      ['E', 'e^x', '0|1', x => Math.exp(x), '$\\int_{0}^{1}e^{2x}\\,dx=\\frac{e^2-1}{2}$，$\\int_{0}^{1}xe^x\\,dx=1$，$\\int_{0}^{1}e^x\\,dx=e-1$', 'b^2+(a-2e+2)b+\\frac{1}{3}a^2-2a+\\frac{e^2-1}{2}', 'e-1-\\frac{a}{2}', '\\frac{1}{12}a^2+(e-3)a+\\frac{(e-1)(3-e)}{2}', '18-6e', '4e-10', '\\frac{(3-e)(7e-19)}{2}', [18 - 6 * E, 4 * E - 10, (3 - E) * (7 * E - 19) / 2], a => a * a / 12 + (E - 3) * a + (E - 1) * (3 - E) / 2],
+      ['R', '\\sqrt{x}', '0|1', x => sq(x), '$\\int_{0}^{1}(\\sqrt{x})^2dx=\\frac{1}{2}$，$\\int_{0}^{1}x\\sqrt{x}\\,dx=\\frac{2}{5}$，$\\int_{0}^{1}\\sqrt{x}\\,dx=\\frac{2}{3}$', 'b^2+\\left(a-\\frac{4}{3}\\right)b+\\frac{1}{3}a^2-\\frac{4}{5}a+\\frac{1}{2}', '\\frac{2}{3}-\\frac{a}{2}', '\\frac{1}{12}a^2-\\frac{2}{15}a+\\frac{1}{18}', '\\frac{4}{5}', '\\frac{4}{15}', '\\frac{1}{450}', [4 / 5, 4 / 15, 1 / 450], a => a * a / 12 - 2 * a / 15 + 1 / 18],
+      ['X2', 'x^2', '0|1', x => x * x, '$\\int_{0}^{1}x^4dx=\\frac{1}{5}$，$\\int_{0}^{1}x^3dx=\\frac{1}{4}$，$\\int_{0}^{1}x^2dx=\\frac{1}{3}$', 'b^2+\\left(a-\\frac{2}{3}\\right)b+\\frac{1}{3}a^2-\\frac{1}{2}a+\\frac{1}{5}', '\\frac{1}{3}-\\frac{a}{2}', '\\frac{1}{12}a^2-\\frac{1}{6}a+\\frac{4}{45}', '1', '-\\frac{1}{6}', '\\frac{1}{180}', [1, -1 / 6, 1 / 180], a => a * a / 12 - a / 6 + 4 / 45],
+      ['H', '\\frac{1}{x+1}', '0|1', x => 1 / (x + 1), '$\\int_{0}^{1}\\frac{dx}{(x+1)^2}=\\frac{1}{2}$，$\\int_{0}^{1}\\frac{x}{x+1}\\,dx=\\int_{0}^{1}\\left(1-\\frac{1}{x+1}\\right)dx=1-\\log 2$，$\\int_{0}^{1}\\frac{dx}{x+1}=\\log 2$', 'b^2+(a-2\\log 2)b+\\frac{1}{3}a^2-2(1-\\log 2)a+\\frac{1}{2}', '\\log 2-\\frac{a}{2}', '\\frac{1}{12}a^2-(2-3\\log 2)a+\\frac{1}{2}-(\\log 2)^2', '12-18\\log 2', '10\\log 2-6', '36\\log 2-28(\\log 2)^2-\\frac{23}{2}', [12 - 18 * L2, 10 * L2 - 6, 36 * L2 - 28 * L2 * L2 - 11.5], a => a * a / 12 - (2 - 3 * L2) * a + 0.5 - L2 * L2]]);
+    const [id, fT, bk, f, how, It, bA, Ia, aT, bT, mT, [av, bv, mv], Iav] = R, [lo, hi, LO, HI] = B[bk];
+    const more = bk === '0|pi' ? '，$\\int_{0}^{\\pi}x^2dx=\\frac{\\pi^3}{3}$，$\\int_{0}^{\\pi}x\\,dx=\\frac{\\pi^2}{2}$，$\\int_{0}^{\\pi}dx=\\pi$' : '，$\\int_{0}^{1}x^2dx=\\frac{1}{3}$，$\\int_{0}^{1}x\\,dx=\\frac{1}{2}$，$\\int_{0}^{1}dx=1$';
+    const ig = `\\int_{${lo}}^{${hi}}(${fT}-ax-b)^2\\,dx`;
+    return mk({ key: `jsm3|${id}`, math: `I=${ig}`, label: `$a,\\ b$ を実数の定数とする。$I=${ig}$ を最小にする $a,\\ b$ の値と，そのときの最小値を求めよ。`,
+      ans: `$a=${aT}$，$b=${bT}$ のとき最小値 $${mT}$`,
+      steps: [{ t: 'txt', s: `$(${fT}-ax-b)^2$ を展開して1つずつ積分する。${how}${more}` },
+        { t: 'eq', noEval: true, rows: [`I &= ${It}`] },
+        { t: 'txt', s: `これを $b$ の2次式とみると，$b=${bA}$ のとき最小になり，そのときの値は $${Ia}$` },
+        { t: 'txt', s: `これは $a$ の2次式で，$a=${aT}$ のとき最小。このとき $b=${bT}$，最小値は $${mT}$` }],
+      chk: () => {
+        const M = g => SI(fT === '\\sqrt{x}', g, LO, HI, 4000), Lq = HI - LO, X = (HI * HI - LO * LO) / 2, X2 = (HI ** 3 - LO ** 3) / 3;
+        const A = M(f), Bm = M(x => x * f(x)), Cm = M(x => f(x) ** 2);
+        const Imin = a => Cm - 2 * a * Bm + a * a * X2 - (A - a * X) ** 2 / Lq;          // b について最小にした値
+        const det = X2 * Lq - X * X, a0 = (Bm * Lq - A * X) / det, b0 = (X2 * A - X * Bm) / det;
+        return [0, 0.7, -1.3].reduce((s, a) => s + Math.abs(Imin(a) - Iav(a)), 0) + Math.abs(a0 - av) + Math.abs(b0 - bv) + Math.abs(Imin(av) - mv)
+          + Math.abs(M(x => (f(x) - av * x - bv) ** 2) - mv);
+      } });
+  },
+  // ---------- 置換と対称性（S3_対称.js）----------
+  jkTaisho(lv){
+    const mk = o => this._s3({ unit: 'jkTaisho', lv, sec: T['jts' + lv], wide: true, ...o });
+    const P = Math.PI, L2 = Math.log(2), sq = Math.sqrt, sin = Math.sin, cos = Math.cos;
+    // 検算用：x=a+(b−a)(3s²−2s³) と置きかえたシンプソン法（端で √ や tan が急に変わっても誤差が小さい）
+    const SS = (f, a, b) => simpson(s => f(a + (b - a) * (3 * s * s - 2 * s ** 3)) * 6 * (b - a) * s * (1 - s), 0, 1, 4000);
+    const hp = '\\frac{\\pi}{2}';
+    if (lv === 1) {
+      const r = Math.random();
+      if (r < 0.4) {
+        // sin^n/(sin^n+cos^n)（n=1,2,3,√）
+        const n = pick(['1', '2', '3', 'r']), top = pick(['s', 'c']);
+        const pw = (fn, v) => n === '1' ? `\\${fn} ${v}` : n === 'r' ? `\\sqrt{\\${fn} ${v}}` : `\\${fn}^${n}${v}`, pv = z => n === 'r' ? sq(z) : z ** +n;
+        const S = v => pw('sin', v), C = v => pw('cos', v), A = v => top === 's' ? S(v) : C(v), Bo = v => top === 's' ? C(v) : S(v);
+        const I = ipInt(`\\frac{${A('x')}}{${S('x')}+${C('x')}}`, '0', hp);
+        return mk({ key: `jts1|sc|${n}|${top}`, math: I, label: ipLbl(I), ans: '$\\frac{\\pi}{4}$',
+          steps: [{ t: 'txt', s: `求める積分を $I$ とする。$x=\\frac{\\pi}{2}-t$ とおくと $dx=-dt$，$x$ が $0\\to\\frac{\\pi}{2}$ のとき $t$ は $\\frac{\\pi}{2}\\to 0$。$\\sin\\left(\\frac{\\pi}{2}-t\\right)=\\cos t$，$\\cos\\left(\\frac{\\pi}{2}-t\\right)=\\sin t$ だから` },
+            { t: 'eq', noEval: true, rows: [`I &= \\int_{\\frac{\\pi}{2}}^{0}\\frac{${Bo('t')}}{${C('t')}+${S('t')}}\\,(-dt)=\\int_{0}^{\\frac{\\pi}{2}}\\frac{${Bo('x')}}{${S('x')}+${C('x')}}\\,dx`] },
+            { t: 'txt', s: `この右辺を $J$ とおくと $I=J$ で，分子を足すと分母と同じになる。` },
+            { t: 'eq', noEval: true, rows: [`I+J &= \\int_{0}^{\\frac{\\pi}{2}}\\frac{${S('x')}+${C('x')}}{${S('x')}+${C('x')}}\\,dx=\\int_{0}^{\\frac{\\pi}{2}}dx=\\frac{\\pi}{2}`] },
+            { t: 'txt', s: `$2I=\\frac{\\pi}{2}$ より $I=\\frac{\\pi}{4}$` }],
+          chk: () => Math.abs(SS(x => { const a = pv(sin(x)), b = pv(Math.max(0, cos(x))); return (top === 's' ? a : b) / (a + b); }, 0, P / 2) - P / 4) });
+      }
+      if (r < 0.55) {
+        // 1/(1+tan^n x)
+        const n = pick([1, 2, 3]), tn = v => n === 1 ? `\\tan ${v}` : `\\tan^${n}${v}`;
+        const I = ipInt(`\\frac{1}{1+${tn('x')}}`, '0', hp);
+        return mk({ key: `jts1|tn|${n}`, math: I, label: ipLbl(I), ans: '$\\frac{\\pi}{4}$',
+          steps: [{ t: 'txt', s: `求める積分を $I$ とする。$x=\\frac{\\pi}{2}-t$ とおくと $dx=-dt$，$x$ が $0\\to\\frac{\\pi}{2}$ のとき $t$ は $\\frac{\\pi}{2}\\to 0$。$\\tan\\left(\\frac{\\pi}{2}-t\\right)=\\frac{1}{\\tan t}$ だから` },
+            { t: 'eq', noEval: true, rows: [`I &= \\int_{0}^{\\frac{\\pi}{2}}\\frac{1}{1+\\frac{1}{${tn('t')}}}\\,dt=\\int_{0}^{\\frac{\\pi}{2}}\\frac{${tn('x')}}{${tn('x')}+1}\\,dx`] },
+            { t: 'txt', s: `この右辺を $J$ とおくと $I=J$ で` },
+            { t: 'eq', noEval: true, rows: [`I+J &= \\int_{0}^{\\frac{\\pi}{2}}\\frac{1+${tn('x')}}{1+${tn('x')}}\\,dx=\\frac{\\pi}{2}`] },
+            { t: 'txt', s: `$2I=\\frac{\\pi}{2}$ より $I=\\frac{\\pi}{4}$` }],
+          chk: () => Math.abs(SS(x => 1 / (1 + Math.tan(x) ** n), 0, P / 2) - P / 4) });
+      }
+      // h(x)/(h(x)+h(p+q−x))
+      const hk = pick(['r', 's', 'l']);
+      const [p, q] = pick(hk === 'l' ? [[1, 3], [2, 4], [1, 5], [2, 6], [3, 5]] : [[0, 2], [0, 4], [1, 3], [2, 4], [1, 5], [2, 6]]), s = p + q;
+      const H = { r: [v => `\\sqrt{${v}}`, sq], s: [v => v.length > 1 ? `(${v})^2` : `${v}^2`, z => z * z], l: [v => v.length > 1 ? `\\log(${v})` : `\\log ${v}`, Math.log] }[hk];
+      const h = H[0], hx = h('x'), hy = h(`${s}-x`), I = ipInt(`\\frac{${hx}}{${hx}+${hy}}`, p, q), v = (q - p) / 2;
+      return mk({ key: `jts1|h|${hk}|${p}|${q}`, math: I, label: ipLbl(I), ans: `$${v}$`,
+        steps: [{ t: 'txt', s: `求める積分を $I$ とする。$x=${s}-t$ とおくと $dx=-dt$，$x$ が $${p}\\to ${q}$ のとき $t$ は $${q}\\to ${p}$。$${s}-x=t$ だから` },
+          { t: 'eq', noEval: true, rows: [`I &= \\int_{${q}}^{${p}}\\frac{${h(`${s}-t`)}}{${h(`${s}-t`)}+${h('t')}}\\,(-dt)=\\int_{${p}}^{${q}}\\frac{${hy}}{${hx}+${hy}}\\,dx`] },
+          { t: 'txt', s: `この右辺を $J$ とおくと $I=J$ で` },
+          { t: 'eq', noEval: true, rows: [`I+J &= \\int_{${p}}^{${q}}\\frac{${hx}+${hy}}{${hx}+${hy}}\\,dx=\\int_{${p}}^{${q}}dx=${q - p}`] },
+          { t: 'txt', s: `$2I=${q - p}$ より $I=${v}$` }],
+        chk: () => Math.abs(SS(x => { const a = H[1](x), b = H[1](Math.max(0, s - x)); return a / (a + b); }, p, q) - v) });
+    }
+    if (lv === 2) {
+      if (Math.random() < 0.6) {
+        // ∫₀^π x f(sin x) dx。[記号, f, f の数値, 入れかえの説明, ∫₀^π f の求め方, π/2 にかける式, 答え, 答えの数値]
+        const R = pick([
+          ['s1', '\\sin x', x => sin(x), '$\\sin(\\pi-t)=\\sin t$', '$\\int_{0}^{\\pi}\\sin x\\,dx=\\left[-\\cos x\\right]_{0}^{\\pi}=2$', '2', '\\pi', P],
+          ['s2', '\\sin^2x', x => sin(x) ** 2, '$\\sin(\\pi-t)=\\sin t$', '$\\int_{0}^{\\pi}\\sin^2x\\,dx=\\int_{0}^{\\pi}\\frac{1-\\cos 2x}{2}\\,dx=\\frac{\\pi}{2}$', '\\frac{\\pi}{2}', '\\frac{\\pi^2}{4}', P * P / 4],
+          ['s3', '\\sin^3x', x => sin(x) ** 3, '$\\sin(\\pi-t)=\\sin t$', '$\\sin^3x=(1-\\cos^2x)\\sin x$ で，$u=\\cos x$ とおくと $\\int_{0}^{\\pi}\\sin^3x\\,dx=\\int_{-1}^{1}(1-u^2)\\,du=\\frac{4}{3}$', '\\frac{4}{3}', '\\frac{2}{3}\\pi', 2 * P / 3],
+          ['sc', '\\sin x\\cos^2x', x => sin(x) * cos(x) ** 2, '$\\sin(\\pi-t)=\\sin t$，$\\cos^2(\\pi-t)=\\cos^2t$', '$u=\\cos x$ とおくと $\\int_{0}^{\\pi}\\sin x\\cos^2x\\,dx=\\int_{-1}^{1}u^2\\,du=\\frac{2}{3}$', '\\frac{2}{3}', '\\frac{\\pi}{3}', P / 3],
+          ['s4', '\\sin^4x', x => sin(x) ** 4, '$\\sin(\\pi-t)=\\sin t$', '$\\sin^4x=\\left(\\frac{1-\\cos 2x}{2}\\right)^2=\\frac{3}{8}-\\frac{1}{2}\\cos 2x+\\frac{1}{8}\\cos 4x$ より $\\int_{0}^{\\pi}\\sin^4x\\,dx=\\frac{3}{8}\\pi$', '\\frac{3}{8}\\pi', '\\frac{3}{16}\\pi^2', 3 * P * P / 16],
+          ['s2c2', '\\sin^2x\\cos^2x', x => (sin(x) * cos(x)) ** 2, '$\\sin(\\pi-t)=\\sin t$，$\\cos^2(\\pi-t)=\\cos^2t$', '$\\sin^2x\\cos^2x=\\frac{1}{4}\\sin^2 2x=\\frac{1-\\cos 4x}{8}$ より $\\int_{0}^{\\pi}\\sin^2x\\cos^2x\\,dx=\\frac{\\pi}{8}$', '\\frac{\\pi}{8}', '\\frac{\\pi^2}{16}', P * P / 16]]);
+        const [id, fT, f, sw, how, J, aT, av] = R, ft = fT.split('x').join('t'), I = ipInt(`x${fT}`, '0', '\\pi');
+        return mk({ key: `jts2|xf|${id}`, math: I, label: ipLbl(I), ans: `$${aT}$`,
+          steps: [{ t: 'txt', s: `求める積分を $I$ とする。$x=\\pi-t$ とおくと $dx=-dt$，$x$ が $0\\to\\pi$ のとき $t$ は $\\pi\\to 0$。${sw} だから` },
+            { t: 'eq', noEval: true, rows: [`I &= \\int_{\\pi}^{0}(\\pi-t)${ft}\\,(-dt)=\\int_{0}^{\\pi}(\\pi-t)${ft}\\,dt`, `&= \\pi\\int_{0}^{\\pi}${fT}\\,dx-I`] },
+            { t: 'txt', s: `（$\\int_{0}^{\\pi}t${ft}\\,dt$ は文字が $t$ になっただけで $I$ と同じ）。よって $2I=\\pi\\int_{0}^{\\pi}${fT}\\,dx$。ここで ${how}` },
+            { t: 'eq', noEval: true, rows: [`I &= \\frac{\\pi}{2}\\cdot ${J}=${aT}`] }],
+          chk: () => Math.abs(SS(x => x * f(x), 0, P) - av) });
+      }
+      // ∫₀¹ x^m(1−x)^n dx（1−x=t）
+      const [m, n] = pick([[1, 4], [1, 5], [1, 6], [1, 7], [1, 8], [2, 3], [2, 4]]);
+      const tp = k => k >= 10 ? `t^{${k}}` : `t^${k}`, I = ipInt(`${m === 1 ? 'x' : 'x^2'}(1-x)^${n}`, '0', '1');
+      const d = m === 1 ? (n + 1) * (n + 2) : (n + 1) * (n + 2) * (n + 3) / 2;
+      const ex = m === 1 ? `${tp(n)}-${tp(n + 1)}` : `${tp(n)}-2${tp(n + 1)}+${tp(n + 2)}`;
+      const an = m === 1 ? `\\frac{${tp(n + 1)}}{${n + 1}}-\\frac{${tp(n + 2)}}{${n + 2}}` : `\\frac{${tp(n + 1)}}{${n + 1}}-\\frac{2${tp(n + 2)}}{${n + 2}}+\\frac{${tp(n + 3)}}{${n + 3}}`;
+      const nm = m === 1 ? `\\frac{1}{${n + 1}}-\\frac{1}{${n + 2}}` : `\\frac{1}{${n + 1}}-\\frac{2}{${n + 2}}+\\frac{1}{${n + 3}}`;
+      return mk({ key: `jts2|b|${m}|${n}`, math: I, label: ipLbl(I), ans: `$\\frac{1}{${d}}$`,
+        steps: [{ t: 'txt', s: `$(1-x)^${n}$ をそのまま展開すると項が多いので，$1-x=t$ とおく。$x=1-t$，$dx=-dt$，$x$ が $0\\to 1$ のとき $t$ は $1\\to 0$` },
+          { t: 'eq', noEval: true, rows: [`I &= \\int_{1}^{0}(1-t)${m === 1 ? '' : '^2'}${tp(n)}\\,(-dt)=\\int_{0}^{1}(${ex})\\,dt`, `&= \\left[${an}\\right]_{0}^{1}`, `&= ${nm}=\\frac{1}{${d}}`] }],
+        chk: () => Math.abs(simpson(x => x ** m * (1 - x) ** n, 0, 1, 2000) - 1 / d) });
+    }
+    const r = Math.random();
+    if (r < 0.55) {
+      // ∫₀^π x g(sin x, cos²x) dx → (π/2)∫_{-1}^{1} φ(u) du
+      const at = (k, a) => `$u=${k}\\tan\\theta$ とおくと $du=\\frac{${k ? k + '\\,' : ''}d\\theta}{\\cos^2\\theta}$，$${k ? 3 : 1}+u^2=\\frac{${k ? 3 : 1}}{\\cos^2\\theta}$，$u$ が $-1\\to 1$ のとき $\\theta$ は $-${a}\\to ${a}$ なので`;
+      const R = pick([
+        ['K1', '\\frac{x\\sin x}{1+\\cos^2x}', '\\frac{\\sin x}{1+\\cos^2x}', '', '\\frac{1}{1+u^2}', `${at('', '\\frac{\\pi}{4}')} $\\int_{-1}^{1}\\frac{du}{1+u^2}=\\int_{-\\frac{\\pi}{4}}^{\\frac{\\pi}{4}}d\\theta=\\frac{\\pi}{2}$`, '\\frac{\\pi}{2}', '\\frac{\\pi^2}{4}', x => x * sin(x) / (1 + cos(x) ** 2), P * P / 4],
+        ['K1b', '\\frac{x\\sin x}{2-\\sin^2x}', '\\frac{\\sin x}{1+\\cos^2x}', '$2-\\sin^2x=1+\\cos^2x$ と書きかえておく。', '\\frac{1}{1+u^2}', `${at('', '\\frac{\\pi}{4}')} $\\int_{-1}^{1}\\frac{du}{1+u^2}=\\int_{-\\frac{\\pi}{4}}^{\\frac{\\pi}{4}}d\\theta=\\frac{\\pi}{2}$`, '\\frac{\\pi}{2}', '\\frac{\\pi^2}{4}', x => x * sin(x) / (2 - sin(x) ** 2), P * P / 4],
+        ['K2', '\\frac{x\\sin x}{3+\\cos^2x}', '\\frac{\\sin x}{3+\\cos^2x}', '', '\\frac{1}{3+u^2}', `${at('\\sqrt{3}', '\\frac{\\pi}{6}')} $\\int_{-1}^{1}\\frac{du}{3+u^2}=\\int_{-\\frac{\\pi}{6}}^{\\frac{\\pi}{6}}\\frac{\\cos^2\\theta}{3}\\cdot\\frac{\\sqrt{3}}{\\cos^2\\theta}\\,d\\theta=\\frac{\\sqrt{3}}{3}\\cdot\\frac{\\pi}{3}=\\frac{\\sqrt{3}}{9}\\pi$`, '\\frac{\\sqrt{3}}{9}\\pi', '\\frac{\\sqrt{3}}{18}\\pi^2', x => x * sin(x) / (3 + cos(x) ** 2), sq(3) * P * P / 18],
+        ['K2b', '\\frac{x\\sin x}{4-\\sin^2x}', '\\frac{\\sin x}{3+\\cos^2x}', '$4-\\sin^2x=3+\\cos^2x$ と書きかえておく。', '\\frac{1}{3+u^2}', `${at('\\sqrt{3}', '\\frac{\\pi}{6}')} $\\int_{-1}^{1}\\frac{du}{3+u^2}=\\int_{-\\frac{\\pi}{6}}^{\\frac{\\pi}{6}}\\frac{\\cos^2\\theta}{3}\\cdot\\frac{\\sqrt{3}}{\\cos^2\\theta}\\,d\\theta=\\frac{\\sqrt{3}}{3}\\cdot\\frac{\\pi}{3}=\\frac{\\sqrt{3}}{9}\\pi$`, '\\frac{\\sqrt{3}}{9}\\pi', '\\frac{\\sqrt{3}}{18}\\pi^2', x => x * sin(x) / (4 - sin(x) ** 2), sq(3) * P * P / 18],
+        ['K3', '\\frac{x\\sin x}{1+3\\cos^2x}', '\\frac{\\sin x}{1+3\\cos^2x}', '', '\\frac{1}{1+3u^2}', `$u=\\frac{1}{\\sqrt{3}}\\tan\\theta$ とおくと $du=\\frac{d\\theta}{\\sqrt{3}\\cos^2\\theta}$，$1+3u^2=\\frac{1}{\\cos^2\\theta}$，$u$ が $-1\\to 1$ のとき $\\theta$ は $-\\frac{\\pi}{3}\\to\\frac{\\pi}{3}$ なので $\\int_{-1}^{1}\\frac{du}{1+3u^2}=\\frac{1}{\\sqrt{3}}\\int_{-\\frac{\\pi}{3}}^{\\frac{\\pi}{3}}d\\theta=\\frac{2\\sqrt{3}}{9}\\pi$`, '\\frac{2\\sqrt{3}}{9}\\pi', '\\frac{\\sqrt{3}}{9}\\pi^2', x => x * sin(x) / (1 + 3 * cos(x) ** 2), sq(3) * P * P / 9],
+        ['K4', '\\frac{x\\sin^3x}{1+\\cos^2x}', '\\frac{\\sin^3x}{1+\\cos^2x}', '','\\frac{1-u^2}{1+u^2}', '$\\frac{1-u^2}{1+u^2}=\\frac{2}{1+u^2}-1$ で，$\\int_{-1}^{1}\\frac{du}{1+u^2}=\\frac{\\pi}{2}$（$u=\\tan\\theta$ とおく）だから $\\int_{-1}^{1}\\frac{1-u^2}{1+u^2}\\,du=\\pi-2$', '(\\pi-2)', '\\frac{\\pi^2}{2}-\\pi', x => x * sin(x) ** 3 / (1 + cos(x) ** 2), P * P / 2 - P],
+        ['K5', '\\frac{x\\sin x\\cos^2x}{1+\\cos^2x}', '\\frac{\\sin x\\cos^2x}{1+\\cos^2x}', '', '\\frac{u^2}{1+u^2}', '$\\frac{u^2}{1+u^2}=1-\\frac{1}{1+u^2}$ で，$\\int_{-1}^{1}\\frac{du}{1+u^2}=\\frac{\\pi}{2}$（$u=\\tan\\theta$ とおく）だから $\\int_{-1}^{1}\\frac{u^2}{1+u^2}\\,du=2-\\frac{\\pi}{2}$', '\\left(2-\\frac{\\pi}{2}\\right)', '\\pi-\\frac{\\pi^2}{4}', x => x * sin(x) * cos(x) ** 2 / (1 + cos(x) ** 2), P - P * P / 4]]);
+      const [id, fT, g, pre, phi, how, J, aT, f, av] = R, gt = g.split('x').join('t'), I = ipInt(fT, '0', '\\pi');
+      return mk({ key: `jts3|K|${id}`, math: I, label: ipLbl(I), ans: `$${aT}$`,
+        steps: [{ t: 'txt', s: `求める積分を $I$ とする。${pre}$x=\\pi-t$ とおくと $dx=-dt$，$x$ が $0\\to\\pi$ のとき $t$ は $\\pi\\to 0$。$\\sin(\\pi-t)=\\sin t$，$\\cos^2(\\pi-t)=\\cos^2t$ だから` },
+          { t: 'eq', noEval: true, rows: [`I &= \\int_{0}^{\\pi}(\\pi-t)${gt}\\,dt=\\pi\\int_{0}^{\\pi}${g}\\,dx-I`] },
+          { t: 'txt', s: `よって $I=\\frac{\\pi}{2}\\int_{0}^{\\pi}${g}\\,dx$。$u=\\cos x$ とおくと $du=-\\sin x\\,dx$，$x$ が $0\\to\\pi$ のとき $u$ は $1\\to -1$${id === 'K4' ? '。$\\sin^3x=(1-\\cos^2x)\\sin x$ だから' : ' だから'}` },
+          { t: 'eq', noEval: true, rows: [`\\int_{0}^{\\pi}${g}\\,dx &= \\int_{-1}^{1}${phi}\\,du`] },
+          { t: 'txt', s: how },
+          { t: 'eq', noEval: true, rows: [`I &= \\frac{\\pi}{2}${/^(\(|\\left)/.test(J) ? '' : '\\cdot '}${J}=${aT}`] }],
+        chk: () => Math.abs(SS(f, 0, P) - av) });
+    }
+    if (r < 0.8) {
+      // ∫₀^{π/4} log(1+tan x) dx・∫₀¹ log(1+x)/(1+x²) dx
+      const tw = Math.random() < 0.5, v = tw ? '\\theta' : 'x';
+      const I = tw ? ipInt('\\frac{\\log(1+x)}{1+x^2}', '0', '1') : ipInt('\\log(1+\\tan x)', '0', '\\frac{\\pi}{4}');
+      const st = [];
+      if (tw) st.push({ t: 'txt', s: '求める積分を $I$ とする。$x=\\tan\\theta$ とおくと $dx=\\frac{d\\theta}{\\cos^2\\theta}$，$1+x^2=\\frac{1}{\\cos^2\\theta}$，$x$ が $0\\to 1$ のとき $\\theta$ は $0\\to\\frac{\\pi}{4}$ だから' },
+        { t: 'eq', noEval: true, rows: ['I &= \\int_{0}^{\\frac{\\pi}{4}}\\log(1+\\tan\\theta)\\,d\\theta'] });
+      st.push({ t: 'txt', s: `${tw ? '' : '求める積分を $I$ とする。'}$${v}=\\frac{\\pi}{4}-t$ とおくと $d${v}=-dt$，$${v}$ が $0\\to\\frac{\\pi}{4}$ のとき $t$ は $\\frac{\\pi}{4}\\to 0$。加法定理から` },
+        { t: 'eq', noEval: true, rows: ['1+\\tan\\left(\\frac{\\pi}{4}-t\\right) &= 1+\\frac{1-\\tan t}{1+\\tan t}=\\frac{2}{1+\\tan t}'] },
+        { t: 'txt', s: 'なので' },
+        { t: 'eq', noEval: true, rows: ['I &= \\int_{0}^{\\frac{\\pi}{4}}\\log\\frac{2}{1+\\tan t}\\,dt=\\int_{0}^{\\frac{\\pi}{4}}\\{\\log 2-\\log(1+\\tan t)\\}\\,dt', '&= \\frac{\\pi}{4}\\log 2-I'] },
+        { t: 'txt', s: '$2I=\\frac{\\pi}{4}\\log 2$ より $I=\\frac{\\pi}{8}\\log 2$' });
+      return mk({ key: `jts3|L|${tw ? 'x' : 't'}`, math: I, label: ipLbl(I), ans: '$\\frac{\\pi}{8}\\log 2$', steps: st,
+        chk: () => Math.abs((tw ? simpson(x => Math.log(1 + x) / (1 + x * x), 0, 1, 2000) : simpson(x => Math.log(1 + Math.tan(x)), 0, P / 4, 2000)) - P * L2 / 8) });
+    }
+    // ∫₀^{π/2} log(sin x) dx・∫₀^{π/2} log(cos x) dx
+    const cs = Math.random() < 0.5, fn = cs ? 'cos' : 'sin', ot = cs ? 'sin' : 'cos', I = ipInt(`\\log(\\${fn} x)`, '0', hp);
+    return mk({ key: `jts3|M|${fn}`, math: I, label: `定積分 $${I}$ の値を求めよ。ただし，この積分が収束することは用いてよい。`, ans: '$-\\frac{\\pi}{2}\\log 2$',
+      steps: [{ t: 'txt', s: `求める積分を $I$ とする。$x=\\frac{\\pi}{2}-t$ とおくと $\\${fn}\\left(\\frac{\\pi}{2}-t\\right)=\\${ot} t$ だから，$I=\\int_{0}^{\\frac{\\pi}{2}}\\log(\\${ot} x)\\,dx$ でもある。この2つを足すと` },
+        { t: 'eq', noEval: true, rows: ['2I &= \\int_{0}^{\\frac{\\pi}{2}}\\log(\\sin x\\cos x)\\,dx=\\int_{0}^{\\frac{\\pi}{2}}\\log\\frac{\\sin 2x}{2}\\,dx', '&= \\int_{0}^{\\frac{\\pi}{2}}\\log(\\sin 2x)\\,dx-\\frac{\\pi}{2}\\log 2'] },
+        { t: 'txt', s: '$2x=u$ とおくと $\\int_{0}^{\\frac{\\pi}{2}}\\log(\\sin 2x)\\,dx=\\frac{1}{2}\\int_{0}^{\\pi}\\log(\\sin u)\\,du$。さらに $u=\\pi-s$ とおくと $\\sin(\\pi-s)=\\sin s$ なので $\\int_{\\frac{\\pi}{2}}^{\\pi}\\log(\\sin u)\\,du=\\int_{0}^{\\frac{\\pi}{2}}\\log(\\sin s)\\,ds$。どちらの半分も $\\int_{0}^{\\frac{\\pi}{2}}\\log(\\sin x)\\,dx$ と等しく，これは $I$ と等しいから $\\int_{0}^{\\pi}\\log(\\sin u)\\,du=2I$' },
+        { t: 'eq', noEval: true, rows: ['2I &= \\frac{1}{2}\\cdot 2I-\\frac{\\pi}{2}\\log 2=I-\\frac{\\pi}{2}\\log 2'] },
+        { t: 'txt', s: 'よって $I=-\\frac{\\pi}{2}\\log 2$' }],
+      // log(sin x)=log(sin x / x)+log x と分ける（∫₀^{π/2} log x dx=(π/2)(log(π/2)−1)）。cos は x→π/2−x
+      chk: () => { const g = x => x < 1e-12 ? 0 : Math.log(sin(x) / x), y = cs ? (x => g(P / 2 - x)) : g; return Math.abs(simpson(y, 0, P / 2, 2000) + P / 2 * (Math.log(P / 2) - 1) + P / 2 * L2); } });
+  },
   chokkouToKyoku(lv){
     return this._kyokuConv(lv, false);
   },
@@ -15568,7 +15965,7 @@ const FONTS = {
   gothic: "'Zen Kaku Gothic New','Hiragino Sans','Yu Gothic',system-ui,sans-serif",
   mincho: "'Zen Old Mincho','Hiragino Mincho ProN','Yu Mincho',serif"
 };
-const ST = { kind: 'print', paper: 'a4', zoom: 'fit', ptB: 3, ptS: 5, ptA: 8, ptShow: 'on', ansBox: 'on', goshinMode: 'level', goshinOrder: 'num', goshinPats: GOSHIN_TYPES.filter(t => !t[3]).map(t => t[0]), hScore: 'count', scoreMax: 100, avoidRecent: false, presetWithSet: true, recent: [], outPart: 'all', presets: [], presetFolders: [], openFolder: '', openField: '', setOpen: '', more: false, uCnt: null, fit: 'count', fitPages: 2, defV: 1, baikaiMode: 'level', baikaiOrder: 'num', baikaiPats: null, zenkaOrder: 'num', zenkaMode: 'level', zenkaPats: ['ari', 'geo', 'diff', 'char'], waSekiBig: false, yakusuuBig: false, ans: 'full', units: ['tasuki', 'heihou'], count: '10', level: 'mix', order: 'unit', font: 'maru', tex: 'lua', title: '', pv: 'q', mode: 'work', subject: '1', attrs: [], attrMap: null, kahouUnit: 'deg', formula: 'off', mixLv: 'seq', closedGrp: [], time: 'off' };
+const ST = { kind: 'print', paper: 'a4', zoom: 'fit', ptB: 3, ptS: 5, ptA: 8, ptShow: 'on', ansBox: 'on', goshinMode: 'level', goshinOrder: 'num', bunsuMode: 'level', bunsuOrder: 'num', bunsuPats: null, goshinPats: GOSHIN_TYPES.filter(t => !t[3]).map(t => t[0]), hScore: 'count', scoreMax: 100, avoidRecent: false, presetWithSet: true, recent: [], outPart: 'all', presets: [], presetFolders: [], openFolder: '', openField: '', setOpen: '', more: false, uCnt: null, fit: 'count', fitPages: 2, defV: 1, baikaiMode: 'level', baikaiOrder: 'num', baikaiPats: null, zenkaOrder: 'num', zenkaMode: 'level', zenkaPats: ['ari', 'geo', 'diff', 'char'], waSekiBig: false, yakusuuBig: false, ans: 'full', units: ['tasuki', 'heihou'], count: '10', level: 'mix', order: 'unit', font: 'maru', tex: 'lua', title: '', pv: 'q', mode: 'work', subject: '1', attrs: [], attrMap: null, kahouUnit: 'deg', formula: 'off', mixLv: 'seq', closedGrp: [], time: 'off' };
 let PROBS = [];
 let LOCKS = [];             // ロックした問題（A 版の問題そのもの）。作りなおしても残す
 const LOCK_V = new Map();   // ロックした問題 → 各版の問題 [A, B, …]（別バージョンも同じ数のまま残す）
@@ -15969,6 +16366,8 @@ const overH = el => el.scrollHeight > el.clientHeight + 1;
 // ---------- 公式・手順（プリント冒頭の枠。設定でオン／オフ） ----------
 // 単元ごとに2〜3行。数式は $…$、表記ルール（下つき添字は a_{1} のように中かっこ、％は \\%）を守る
 const FORMULA = {
+  jkTaisho: ['$x=\\frac{\\pi}{2}-t$ で $\\sin$ と $\\cos$ が入れかわる。元の積分 $I$ と入れかえた積分 $J$ は等しく，$I+J$ は計算しやすい形になる', '$x=\\pi-t$ とおくと $\\sin(\\pi-t)=\\sin t$ より $\\int_{0}^{\\pi}xf(\\sin x)\\,dx=\\frac{\\pi}{2}\\int_{0}^{\\pi}f(\\sin x)\\,dx$', 'まず $x=\\pi-t$ で $x$ を消し，残りは $u=\\cos x$，$u=\\tan\\theta$。$\\log$ の形は $x=\\frac{\\pi}{4}-t$ や $x=\\frac{\\pi}{2}-t$ で元の積分がもう一度あらわれる'],
+  jkSekiMin: ['$\\int(f-a)^2dx=a^2\\int dx-2a\\int f\\,dx+\\int f^2dx$ は $a$ の2次式。平方完成する', '$a=f(t)$ とおくと $F=a(2t-p-q)-\\int_p^tf\\,dx+\\int_t^qf\\,dx$，$\\frac{dF}{dt}=f\'(t)(2t-p-q)$。区間の真ん中 $t=\\frac{p+q}{2}$ で最小', 'まず $b$ の2次式とみて平方完成し，残りを $a$ の2次式として平方完成する'],
   itBeta: ['$\\int_{\\alpha}^{\\beta}(x-\\alpha)^2(x-\\beta)\\,dx=-\\frac{1}{12}(\\beta-\\alpha)^4$。$x-\\beta=(x-\\alpha)-(\\beta-\\alpha)$ と書きかえて $(x-\\alpha)$ のかたまりで積分する', '$\\int_{\\alpha}^{\\beta}(x-\\alpha)^m(\\beta-x)^n\\,dx=\\frac{m!\\,n!}{(m+n+1)!}(\\beta-\\alpha)^{m+n+1}$（部分積分をくり返す）。$\\int_{\\alpha}^{\\beta}(x-\\alpha)^2(x-\\beta)^2\\,dx=\\frac{1}{30}(\\beta-\\alpha)^5$', '曲線と接線の差は $(x-a)^2(x-b)$ の形になる。面積は $\\frac{1}{12}(b-a)^4$'],
   itZettai: ['中の式が $0$ になる $x$ で区間を分け，負の所は $-1$ 倍して絶対値を外す', '$e^x=k$ は $x=\\log k$，$\\log x=0$ は $x=1$。$\\int\\log x\\,dx=x\\log x-x+C$', '$a\\sin x+b\\cos x$ は合成して符号が変わる所を見つける。積の形は，0 になる所を因数ごとに調べる'],
   itGuki: ['$f(-x)=f(x)$（偶関数）なら $\\int_{-a}^{a}f(x)\\,dx=2\\int_{0}^{a}f(x)\\,dx$，$f(-x)=-f(x)$（奇関数）なら $\\int_{-a}^{a}f(x)\\,dx=0$', '奇関数×偶関数＝奇関数，奇関数×奇関数＝偶関数。$\\sin x$・$x$ は奇関数，$\\cos x$・$x^2$ は偶関数', '$g$ が偶関数なら，$x=-t$ とおくと $\\int_{-a}^{a}\\frac{g(x)}{1+e^x}\\,dx=\\int_{-a}^{a}\\frac{e^xg(x)}{1+e^x}\\,dx$。足すと $\\int_{-a}^{a}g(x)\\,dx$ になる'],
@@ -16081,7 +16480,7 @@ const FORMULA = {
   sigma: ['$\\displaystyle\\sum_{k=1}^{n}k=\\frac{1}{2}n(n+1)$，$\\displaystyle\\sum_{k=1}^{n}k^2=\\frac{1}{6}n(n+1)(2n+1)$', '$\\displaystyle\\sum_{k=1}^{n}k^3=\\left\\{\\frac{1}{2}n(n+1)\\right\\}^2$，$\\displaystyle\\sum_{k=1}^{n}c=cn$'],
   kaisa: ['$b_n=a_{n+1}-a_n$ のとき，$n\\geqq 2$ で $a_n=a_{1}+\\displaystyle\\sum_{k=1}^{n-1}b_k$', '最後に，$n=1$ のときも成り立つかを確かめる。'],
   snAn: ['$n\\geqq 2$ のとき $a_n=S_n-S_{n-1}$，$a_{1}=S_{1}$', '$a_{1}$ が $n\\geqq 2$ の式に含まれるかを確かめる。'],
-  bunsuWa: ['$\\frac{1}{k(k+1)}=\\frac{1}{k}-\\frac{1}{k+1}$，$\\frac{1}{k(k+2)}=\\frac{1}{2}\\left(\\frac{1}{k}-\\frac{1}{k+2}\\right)$', '$\\frac{1}{(2k-1)(2k+1)}=\\frac{1}{2}\\left(\\frac{1}{2k-1}-\\frac{1}{2k+1}\\right)$。部分分数に分けて，消し合う項を書き出す（はじめと終わりに残る項に注意）。'],
+  bunsuWa: ['$\\frac{1}{k(k+1)}=\\frac{1}{k}-\\frac{1}{k+1}$，$\\frac{1}{k(k+2)}=\\frac{1}{2}\\left(\\frac{1}{k}-\\frac{1}{k+2}\\right)$', '$\\frac{1}{(2k-1)(2k+1)}=\\frac{1}{2}\\left(\\frac{1}{2k-1}-\\frac{1}{2k+1}\\right)$。部分分数に分けて，消し合う項を書き出す（はじめと終わりに残る項に注意）。', '3つの積は前の2つの積と後ろの2つの積の差に，根号は分母を有理化，分子の次数が分母と同じなら割ってから分ける。'],
   sabunWa: ['$S=\\displaystyle\\sum_{k=1}^{n}k\\,r^{k-1}$ のとき $S-rS=(1+r+\\cdots+r^{n-1})-nr^n$', '$S$ と $rS$ を1項ずらして縦にそろえて引く。最後の項 $-nr^n$ を忘れない。'],
   zenka: ['等差型 $a_{n+1}=a_n+d$，等比型 $a_{n+1}=ra_n$，階差型 $a_{n+1}=a_n+f(n)$', '$a_{n+1}=pa_n+q$ 型：$\\alpha=p\\alpha+q$ の解 $\\alpha$ で $a_{n+1}-\\alpha=p(a_n-\\alpha)$ と変形する。'],
   bunpu: ['$E(X)=\\sum x_kp_k$，$V(X)=E(X^2)-\\{E(X)\\}^2$，$\\sigma(X)=\\sqrt{V(X)}$', '確率の合計が 1 になることを確かめてから計算する。'],
@@ -16786,9 +17185,9 @@ function applyFont(){ document.documentElement.style.setProperty('--font', FONTS
 // 教科のタブ：その教科の分野だけを見せる（単元の選択は教科をまたいで残す）。分野の欄は1つだけひらく
 const SUBJ_TABS = ['all', '1', 'A', '2', 'B', 'C', '3'];
 // 入試基礎の印：入試の小問でよく出る典型処理の単元。新しい単元を足したら、ここに入れると入試基礎で表示される
-const JUKEN = new Set(['jkSokudo', 'jkBubunModoru', 'jkHeikin', 'jkSaidai', 'jkRenzoku', 'jkSessenOuyou', 'jkTeisekiKansu', 'jkKubun', 'jkWaFutou', 'jkMenseki', 'jkTaiseki', 'jkKyokugen', 'jkSessen', 'jkKyokuJoken', 'jkFutoushiki', 'jkKaiKosu', 'jkZougen', 'jkGraph', 'jkTeiseki', 'jkSekiZenka', 'bunkatsu', 'kinouTou', 'kinouFu', 'kinouBai', 'kinouSui', 'tousaMax', 'kyoutsuukou', 'baisuuWa', 'zettaiWa', 'bouenWa', 'sansuu', 'kiguuWa', 'heimen', 'kyori', 'gaiseki', 'kyuumen', 'tenChokusen', 'gunSuretsu', 'menseki12', 'amariBunrui', 'zettaichi', 'seisuBubun', 'sessenHonsu', 'okikae', 'teisuBunri', 'ketasuu', 'kakuMax', 'taisho', 'kaiKeisu1', 'kaiHaichi', 'kanshu', 'hanpuku', 'jokenTsuki', 'futeishiki', 'goudou', 'soukaSoujo', 'kaiKeisu2', 'teiten', 'senkei', 'tsuka', 'yosen', 'fax', 'kyoumen', 'ptSeki', 'ptShibori', 'ptNiji', 'enSessen', 'gousei', 'taisuuHouteishiki', 'kyokuchi', 'rokubun', 'zenka', 'snAn', 'sabunWa', 'kouten', 'saisyou']);
+const JUKEN = new Set(['jkSekiMin', 'jkSokudo', 'jkBubunModoru', 'jkHeikin', 'jkSaidai', 'jkRenzoku', 'jkSessenOuyou', 'jkTeisekiKansu', 'jkKubun', 'jkWaFutou', 'jkMenseki', 'jkTaiseki', 'jkKyokugen', 'jkSessen', 'jkKyokuJoken', 'jkFutoushiki', 'jkKaiKosu', 'jkZougen', 'jkGraph', 'jkTeiseki', 'jkSekiZenka', 'bunkatsu', 'kinouTou', 'kinouFu', 'kinouBai', 'kinouSui', 'tousaMax', 'kyoutsuukou', 'baisuuWa', 'zettaiWa', 'bouenWa', 'sansuu', 'kiguuWa', 'heimen', 'kyori', 'gaiseki', 'kyuumen', 'tenChokusen', 'gunSuretsu', 'menseki12', 'amariBunrui', 'zettaichi', 'seisuBubun', 'sessenHonsu', 'okikae', 'teisuBunri', 'ketasuu', 'kakuMax', 'taisho', 'kaiKeisu1', 'kaiHaichi', 'kanshu', 'hanpuku', 'jokenTsuki', 'futeishiki', 'goudou', 'soukaSoujo', 'kaiKeisu2', 'teiten', 'senkei', 'tsuka', 'yosen', 'fax', 'kyoumen', 'ptSeki', 'ptShibori', 'ptNiji', 'enSessen', 'gousei', 'taisuuHouteishiki', 'kyokuchi', 'rokubun', 'zenka', 'snAn', 'sabunWa', 'kouten', 'saisyou']);
 // 入試発展の印：入試基礎より一歩進んだ、入試の典型問題
-const HATTEN = new Set(['jkNjiDokansu', 'jkBaikai', 'kinouZen', 'kinouNi', 'sekiWa', 'gaussWa', 'kuukanKoshi']);
+const HATTEN = new Set(['jkTaisho', 'jkNjiDokansu', 'jkBaikai', 'kinouZen', 'kinouNi', 'sekiWa', 'gaussWa', 'kuukanKoshi']);
 // パターン練習の印（単元は数A の「整数のパターン練習」に並べる）
 const PAT = new Set(['itBeta', 'itZettai', 'itGuki', 'itGosei', 'itGg', 'itFf', 'itEn', 'itChikan', 'itBubun', 'itKufu', 'ptSeki', 'ptShibori', 'ptNiji']);
 // 絞りこみの印：k 入試基礎、h 入試発展、p パターン練習。初めの印は上の3つの表。「タグを編集」で変えた分は ST.attrMap（単元 → 'kp' のような文字）
@@ -16874,7 +17273,7 @@ function openAttrDlg(){
   renderAttrDlg(); d.showModal();
 }
 // 単元ごとの設定がある単元（選んだ単元の札に「設定」を出す）と、そのときに見せる欄
-const UNIT_SET = { kahou: 'kahouOpt', waSeki: 'waSekiBigOpt', yakusuu: 'yakusuuBigOpt', zenka: 'zenkaOpt', baikaiShoukyo: 'baikaiOpt', goshin: 'goshinOpt' };
+const UNIT_SET = { kahou: 'kahouOpt', waSeki: 'waSekiBigOpt', yakusuu: 'yakusuuBigOpt', zenka: 'zenkaOpt', baikaiShoukyo: 'baikaiOpt', goshin: 'goshinOpt', bunsuWa: 'bunsuOpt' };
 const unitName = u => (UNITS.find(x => x[0] === u) || [u, u])[1];
 // 単元ごとの設定は、選んだ単元の「設定」を押したときだけ、その単元の分を見せる
 function showOpts(){
@@ -16888,6 +17287,7 @@ function showOpts(){
   $('zenkaPatBox').style.display = ST.zenkaMode === 'pick' ? '' : 'none';
   $('baikaiPatBox').style.display = ST.baikaiMode === 'pick' ? '' : 'none';
   $('goshinPatBox').style.display = ST.goshinMode === 'pick' ? '' : 'none';
+  $('bunsuPatBox').style.display = ST.bunsuMode === 'pick' ? '' : 'none';
 }
 function syncSeg(){
   applySubject(); lvSync();
@@ -16921,11 +17321,13 @@ document.querySelectorAll('#fields .ugrp').forEach(g => { g.dataset.name = g.tex
 // 漸化式のパターンのチェックボタン（ZENKA_TYPES から作る）
 $('zenkaPats').innerHTML = ZENKA_TYPES.map(([k, nm], i) => `<label class="chk"><input type="checkbox" name="zpat" value="${k}">${i + 1}　${nm}</label>`).join('');
 $('baikaiPatList').innerHTML = BAIKAI_TYPES.map(([k, nm], i) => `<label class="chk"><input type="checkbox" name="bpat" value="${k}">${i + 1}　${nm}</label>`).join('');
+$('bunsuPatList').innerHTML = BUNSU_TYPES.map(([k, nm], i) => `<label class="chk"><input type="checkbox" name="fpat" value="${k}">${i + 1}　${nm}</label>`).join('');
 $('goshinPatList').innerHTML = GOSHIN_TYPES.map(([k, nm], i) => `<label class="chk"><input type="checkbox" name="gpat" value="${k}">${i + 1}　${nm}</label>`).join('');
 const zenkaChanged = () => { save(); syncSeg(); regenSoon(); };
 Object.values(PICK).forEach(c => document.querySelectorAll(`input[name="${c.box}"]`).forEach(i => i.addEventListener('change', () => { ST[c.pats] = [...document.querySelectorAll(`input[name="${c.box}"]:checked`)].map(x => x.value); zenkaChanged(); })));
 $('baikaiAll').addEventListener('click', () => { ST.baikaiPats = null; zenkaChanged(); });
 $('goshinAll').addEventListener('click', () => { ST.goshinPats = null; zenkaChanged(); });
+$('bunsuAll').addEventListener('click', () => { ST.bunsuPats = null; zenkaChanged(); });
 $('zenkaAll').addEventListener('click', () => { ST.zenkaPats = ZENKA_TYPES.map(t => t[0]); zenkaChanged(); });
 [2, 3, 4].forEach(n => $(`zenkaStar${n}`).addEventListener('click', () => { ST.zenkaPats = ZENKA_TYPES.filter(t => t[3] <= n).map(t => t[0]); zenkaChanged(); }));
 // 下部のバーの高さ（幅や表示で変わる）だけ、ページの下をあける
@@ -17035,7 +17437,7 @@ document.querySelectorAll('.seg[data-set] button').forEach(b => b.addEventListen
   const name = b.closest('.seg').dataset.set;
   regenKeep = false;
   ST[name] = b.dataset.v; syncSeg(); save();
-  if (lastSt && ['kind', 'ptShow', 'ansBox', 'ans', 'zenkaOrder', 'baikaiOrder', 'goshinOrder'].includes(name)) lastSt = { ...lastSt, [name]: ST[name] };   // 作りなおさない設定は、元にもどすときの設定にもすぐ入れる
+  if (lastSt && ['kind', 'ptShow', 'ansBox', 'ans', 'zenkaOrder', 'baikaiOrder', 'goshinOrder', 'bunsuOrder'].includes(name)) lastSt = { ...lastSt, [name]: ST[name] };   // 作りなおさない設定は、元にもどすときの設定にもすぐ入れる
   if (name === 'font') { applyFont(); (document.fonts ? document.fonts.ready : Promise.resolve()).then(ST.fit === 'page' ? () => { regenKeep = true; regenerate(); } : render); }   // ページに合わせるときも、問題は残して数えなおす
   else if (name === 'pv') { flushRender(); applyPv(); }
   else if (name === 'paper') { applyPaper(); ADJ = {}; if (VARS) VARS.keep = VARS.keep.map(k => k && { ...k, ADJ: {} }); if (ST.fit === 'page') { regenKeep = true; regenerate(); } else { const y = window.scrollY; render(); window.scrollTo(0, y); } updateGrpSums(); status(`用紙を${paper().name}にしました（手で変えた高さは自動にもどしました）。`); }
@@ -17506,7 +17908,7 @@ window.__engine = { regenP, keyHash, GEN, UNIT_SUBJ, sumFormTex, nTex, nPolyTex,
 
 /* ========== 設定の写し（組み合わせ・最近作ったプリント） ========== */
 // 組み合わせに「一緒に保存」する設定。その他の設定のうち、題名と解答ページは入れる（目安時間・公式・見た目・LaTeX は入れない）
-const PRESET_KEYS = ['kind', 'paper', 'ptB', 'ptS', 'ptA', 'ptShow', 'ansBox', 'title', 'count', 'fit', 'fitPages', 'level', 'lvOn', 'uCnt', 'mixLv', 'order', 'ans', 'kahouUnit', 'waSekiBig', 'yakusuuBig', 'zenkaMode', 'zenkaPats', 'zenkaOrder', 'baikaiMode', 'baikaiPats', 'baikaiOrder', 'goshinMode', 'goshinPats', 'goshinOrder'];
+const PRESET_KEYS = ['kind', 'paper', 'ptB', 'ptS', 'ptA', 'ptShow', 'ansBox', 'title', 'count', 'fit', 'fitPages', 'level', 'lvOn', 'uCnt', 'mixLv', 'order', 'ans', 'kahouUnit', 'waSekiBig', 'yakusuuBig', 'zenkaMode', 'zenkaPats', 'zenkaOrder', 'baikaiMode', 'baikaiPats', 'baikaiOrder', 'goshinMode', 'goshinPats', 'goshinOrder', 'bunsuMode', 'bunsuPats', 'bunsuOrder'];
 const snapSettings = () => JSON.parse(JSON.stringify(Object.fromEntries(PRESET_KEYS.map(k => [k, ST[k]]))));
 // 読みこんだファイルの設定：決まった名前の、文字・数・true/false・文字の配列・null だけを残す
 function cleanSettings(s){
